@@ -56,3 +56,47 @@ test('API-002 - retrieves product collection for default channel', async ({
 
   expect(new Set(productIds).size).toBe(productIds.length);
 });
+interface ProductDetailsData {
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+  } | null;
+}
+
+test('API-003 - retrieves product details by slug', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductDetailsData>(request, {
+      query: `
+        query ProductDetails($slug: String!, $channel: String!) {
+          product(slug: $slug, channel: $channel) {
+            id
+            name
+            slug
+            description
+          }
+        }
+      `,
+      variables: {
+        slug: 'apple-juice',
+        channel: 'default-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+
+  const product = body.data?.product;
+
+  expect(product).not.toBeNull();
+
+  if (!product) {
+    throw new Error('Expected Apple Juice product was not returned.');
+  }
+
+  expect(product.id.trim()).not.toBe('');
+  expect(product.name).toBe('Apple Juice');
+  expect(product.slug).toBe('apple-juice');
+  expect(product.description).toBeTruthy();
+});
