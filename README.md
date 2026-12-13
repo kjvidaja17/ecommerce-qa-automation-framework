@@ -25,7 +25,9 @@ The application repositories will remain separate from this QA framework reposit
 
 ## Project Status
 
-Milestone 1: Application Setup — In Progress
+Milestone 1: Local Application Setup — Complete
+
+See [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) for the verified environment.
 
 ## Disclaimer
 
