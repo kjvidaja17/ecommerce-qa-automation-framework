@@ -100,3 +100,39 @@ test('API-003 - retrieves product details by slug', async ({ request }) => {
   expect(product.slug).toBe('apple-juice');
   expect(product.description).toBeTruthy();
 });
+
+interface NonexistentProductData {
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+  } | null;
+}
+
+test('API-005 - returns null for a nonexistent product', async ({
+  request,
+}) => {
+  const nonexistentSlug = 'api005-nonexistent-product-7f9c2d';
+
+  const { httpResponse, body } =
+    await executeGraphQL<NonexistentProductData>(request, {
+      query: `
+        query NonexistentProduct($slug: String!, $channel: String!) {
+          product(slug: $slug, channel: $channel) {
+            id
+            name
+            slug
+          }
+        }
+      `,
+      variables: {
+        slug: nonexistentSlug,
+        channel: 'default-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+  expect(body.data?.product).toBeNull();
+});
