@@ -29,3 +29,37 @@ test('API-004 - rejects an unknown GraphQL field', async ({ request }) => {
 
   expect(body.data).toBeUndefined();
 });
+
+test('API-006 - rejects a missing required GraphQL variable', async ({
+  request,
+}) => {
+  const { httpResponse, body } = await executeGraphQL<never>(
+    request,
+    {
+      query: `
+        query ProductDetails($slug: String!, $channel: String!) {
+          product(slug: $slug, channel: $channel) {
+            id
+            name
+            slug
+          }
+        }
+      `,
+      variables: {
+        slug: 'apple-juice',
+        // Intentionally omit the required channel variable.
+      },
+    },
+  );
+
+  expect(httpResponse.status()).toBe(400);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+
+  expect(body.errors?.[0]?.message).toBe(
+    'Variable "$channel" of required type "String!" was not provided.',
+  );
+
+  expect(body.data ?? null).toBeNull();
+});
