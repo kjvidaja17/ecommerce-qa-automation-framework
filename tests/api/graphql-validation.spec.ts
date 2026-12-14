@@ -96,3 +96,42 @@ test('API-007 - rejects null for a required GraphQL variable', async ({
 
   expect(body.data ?? null).toBeNull();
 });
+
+interface InvalidProductPaginationData {
+  products: null;
+}
+
+test('API-010 - rejects a negative product pagination limit', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query InvalidPagination($channel: String!, $first: Int!) {
+          products(first: $first, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        first: -1,
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Argument `first` must be a non-negative integer.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
