@@ -136,3 +136,32 @@ test('API-005 - returns null for a nonexistent product', async ({
   expect(body.data).toBeDefined();
   expect(body.data?.product).toBeNull();
 });
+
+test('API-008 - returns an empty product collection for an invalid channel', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query ProductCollection($channel: String!) {
+          products(first: 10, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'invalid-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+  expect(body.data?.products.edges).toEqual([]);
+});
