@@ -205,3 +205,108 @@ test('API-012 - rejects a product pagination limit exceeding the maximum', async
 
   expect(body.data?.products).toBeNull();
 });
+
+test('API-014 - rejects a negative backward pagination limit', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query InvalidBackwardPagination($channel: String!, $last: Int!) {
+          products(last: $last, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        last: -1,
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Argument `last` must be a non-negative integer.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
+
+test('API-015 - rejects a zero backward pagination limit', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query ZeroBackwardPagination($channel: String!, $last: Int!) {
+          products(last: $last, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        last: 0,
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'You must provide a `first` or `last` value to properly paginate the `products` connection.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
+
+test('API-016 - rejects a backward pagination limit exceeding the maximum', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query LargeBackwardPagination($channel: String!, $last: Int!) {
+          products(last: $last, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        last: 1000,
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Requesting 1000 records on the `products` connection exceeds the `last` limit of 100 records.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
