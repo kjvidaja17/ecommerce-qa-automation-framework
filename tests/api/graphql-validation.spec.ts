@@ -310,3 +310,123 @@ test('API-016 - rejects a backward pagination limit exceeding the maximum', asyn
 
   expect(body.data?.products).toBeNull();
 });
+
+test('API-017 - rejects an invalid forward pagination cursor', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query InvalidCursor(
+          $channel: String!
+          $first: Int!
+          $after: String
+        ) {
+          products(first: $first, channel: $channel, after: $after) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        first: 5,
+        after: 'invalid-cursor',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Received cursor is invalid.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
+
+test('API-018 - rejects an invalid backward pagination cursor', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query InvalidBackwardCursor(
+          $channel: String!
+          $last: Int!
+          $before: String
+        ) {
+          products(last: $last, channel: $channel, before: $before) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        last: 5,
+        before: 'invalid-cursor',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Received cursor is invalid.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
+
+test('API-019 - rejects a Base64 cursor with an invalid payload', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<InvalidProductPaginationData>(request, {
+      query: `
+        query MalformedCursor(
+          $channel: String!
+          $first: Int!
+          $after: String
+        ) {
+          products(first: $first, channel: $channel, after: $after) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        first: 5,
+        after: 'aW52YWxpZC1jdXJzb3I=',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+
+  expect(body.errors).toBeDefined();
+  expect(body.errors).toHaveLength(1);
+  expect(body.errors?.[0]?.message).toBe(
+    'Received cursor is invalid.',
+  );
+
+  expect(body.data?.products).toBeNull();
+});
