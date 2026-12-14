@@ -165,3 +165,109 @@ test('API-008 - returns an empty product collection for an invalid channel', asy
   expect(body.data).toBeDefined();
   expect(body.data?.products.edges).toEqual([]);
 });
+
+interface ProductPaginationData {
+  products: {
+    edges: Array<{
+      node: Product;
+    }>;
+    pageInfo: {
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      startCursor: string | null;
+      endCursor: string | null;
+    };
+  };
+}
+
+test('API-009 - paginates product collection using end cursor', async ({
+  request,
+}) => {
+  const query = `
+    query ProductPagination(
+      $channel: String!
+      $first: Int!
+      $after: String
+    ) {
+      products(first: $first, channel: $channel, after: $after) {
+        edges {
+          node {
+            id
+            name
+            slug
+          }
+        }
+        pageInfo {
+          hasNextPage
+          hasPreviousPage
+          startCursor
+          endCursor
+        }
+      }
+    }
+  `;
+
+  const { httpResponse: firstHttpResponse, body: firstBody } =
+    await executeGraphQL<ProductPaginationData>(request, {
+      query,
+      variables: {
+        channel: 'default-channel',
+        first: 5,
+        after: null,
+      },
+    });
+
+  expect(firstHttpResponse.status()).toBe(200);
+  expect(firstBody.errors ?? []).toHaveLength(0);
+  expect(firstBody.data).toBeDefined();
+
+  const firstProducts =
+    firstBody.data?.products.edges.map(({ node }) => node) ?? [];
+  const firstPageInfo = firstBody.data?.products.pageInfo;
+
+  expect(firstProducts).toHaveLength(5);
+  expect(firstPageInfo).toBeDefined();
+
+  if (!firstPageInfo?.endCursor) {
+    throw new Error('Expected the first page to include an end cursor.');
+  }
+
+  expect(firstPageInfo.hasNextPage).toBe(true);
+  expect(firstPageInfo.hasPreviousPage).toBe(false);
+  expect(firstPageInfo.startCursor).toBeTruthy();
+
+  const { httpResponse: secondHttpResponse, body: secondBody } =
+    await executeGraphQL<ProductPaginationData>(request, {
+      query,
+      variables: {
+        channel: 'default-channel',
+        first: 5,
+        after: firstPageInfo.endCursor,
+      },
+    });
+
+  expect(secondHttpResponse.status()).toBe(200);
+  expect(secondBody.errors ?? []).toHaveLength(0);
+  expect(secondBody.data).toBeDefined();
+
+  const secondProducts =
+    secondBody.data?.products.edges.map(({ node }) => node) ?? [];
+  const secondPageInfo = secondBody.data?.products.pageInfo;
+
+  expect(secondProducts).toHaveLength(5);
+  expect(secondPageInfo).toBeDefined();
+
+  if (!secondPageInfo) {
+    throw new Error('Expected pagination metadata for the second page.');
+  }
+
+  expect(secondPageInfo.hasPreviousPage).toBe(true);
+  expect(secondPageInfo.startCursor).toBeTruthy();
+  expect(secondPageInfo.endCursor).toBeTruthy();
+
+  const productIds = [...firstProducts, ...secondProducts].map(
+    ({ id }) => id,
+  );
+
+  expect(new Set(productIds).size).toBe(productIds.length);
+});
