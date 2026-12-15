@@ -364,3 +364,156 @@ test('API-013 - paginates product collection backward using before cursor', asyn
 
   expect(new Set(productIds).size).toBe(productIds.length);
 });
+
+test('API-023 - treats an empty forward pagination cursor as the first page', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductPaginationData>(request, {
+      query: `
+        query EmptyCursor(
+          $channel: String!
+          $first: Int!
+          $after: String
+        ) {
+          products(first: $first, channel: $channel, after: $after) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+            pageInfo {
+              hasNextPage
+              hasPreviousPage
+              startCursor
+              endCursor
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        first: 5,
+        after: '',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products =
+    body.data?.products.edges.map(({ node }) => node) ?? [];
+  const pageInfo = body.data?.products.pageInfo;
+
+  expect(products).toHaveLength(5);
+  expect(products[0]?.slug).toBe('apple-juice');
+
+  expect(pageInfo).toBeDefined();
+  expect(pageInfo?.hasNextPage).toBe(true);
+  expect(pageInfo?.hasPreviousPage).toBe(false);
+  expect(pageInfo?.startCursor).toBeTruthy();
+  expect(pageInfo?.endCursor).toBeTruthy();
+});
+
+test('API-024 - treats an empty backward pagination cursor as the last page', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductPaginationData>(request, {
+      query: `
+        query EmptyBackwardCursor(
+          $channel: String!
+          $last: Int!
+          $before: String
+        ) {
+          products(last: $last, channel: $channel, before: $before) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+            pageInfo {
+              hasNextPage
+              hasPreviousPage
+              startCursor
+              endCursor
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        last: 5,
+        before: '',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products =
+    body.data?.products.edges.map(({ node }) => node) ?? [];
+  const pageInfo = body.data?.products.pageInfo;
+
+  expect(products).toHaveLength(5);
+  expect(products[0]?.slug).toBe('reversed-monotype-tee');
+
+  expect(pageInfo).toBeDefined();
+  expect(pageInfo?.hasNextPage).toBe(false);
+  expect(pageInfo?.hasPreviousPage).toBe(true);
+  expect(pageInfo?.startCursor).toBeTruthy();
+  expect(pageInfo?.endCursor).toBeTruthy();
+});
+
+test('API-025 - accepts the maximum forward pagination limit', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductPaginationData>(request, {
+      query: `
+        query MaximumPagination($channel: String!, $first: Int!) {
+          products(first: $first, channel: $channel) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+            pageInfo {
+              hasNextPage
+              hasPreviousPage
+              startCursor
+              endCursor
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        first: 100,
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products =
+    body.data?.products.edges.map(({ node }) => node) ?? [];
+  const pageInfo = body.data?.products.pageInfo;
+
+  expect(products).toHaveLength(29);
+  expect(pageInfo).toBeDefined();
+
+  expect(pageInfo?.hasNextPage).toBe(false);
+  expect(pageInfo?.hasPreviousPage).toBe(false);
+  expect(pageInfo?.startCursor).toBeTruthy();
+  expect(pageInfo?.endCursor).toBeTruthy();
+});
