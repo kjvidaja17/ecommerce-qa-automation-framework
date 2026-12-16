@@ -1,0 +1,232 @@
+name: Saleor QA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saleor-qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: API and cross-browser UI regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout QA framework
+        uses: actions/checkout@v7
+
+      - name: Checkout Saleor Platform
+        uses: actions/checkout@v7
+        with:
+          repository: saleor/saleor-platform
+          ref: ab6315bd59c58b4815175df4c679107ff9695be4
+          path: .ci/saleor-platform
+          persist-credentials: false
+
+      - name: Checkout Saleor Storefront
+        uses: actions/checkout@v7
+        with:
+          repository: saleor/storefront
+          ref: 61673d282c988ac92ec9a3a2bb55b9588017e41d
+          path: .ci/saleor-storefront
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Apply Storefront pnpm workspace settings
+        working-directory: .ci/saleor-storefront
+        shell: bash
+        run: |
+          if grep -Eq '^(minimumReleaseAgeExclude|onlyBuiltDependencies):' pnpm-workspace.yaml; then
+            echo "Expected upstream pnpm workspace configuration has changed. Review before proceeding." >&2
+            exit 1
+          fi
+
+          cat >> pnpm-workspace.yaml <<'EOF'
+
+          minimumReleaseAgeExclude:
+            - "next@16.4.5"
+            - "@next/env@16.4.5"
+            - "@next/playwright@16.4.5"
+            - "@next/swc-darwin-arm64@16.4.5"
+            - "@next/swc-darwin-x64@16.4.5"
+            - "@next/swc-linux-arm64-gnu@16.4.5"
+            - "@next/swc-linux-arm64-musl@16.4.5"
+            - "@next/swc-linux-x64-gnu@16.4.5"
+            - "@next/swc-linux-x64-musl@16.4.5"
+            - "@next/swc-win32-arm64-msvc@16.4.5"
+            - "@next/swc-win32-x64-msvc@16.4.5"
+
+          onlyBuiltDependencies:
+            - "@parcel/watcher"
+            - "@swc/core"
+            - esbuild
+            - unrs-resolver
+          EOF
+      - name: Setup Storefront pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 10.28.1
+          run_install: false
+
+      - name: Install Storefront dependencies
+        working-directory: .ci/saleor-storefront
+        run: pnpm install --frozen-lockfile
+
+      - name: Start Saleor infrastructure
+        run: |
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml up -d db cache jaeger
+
+      - name: Wait for PostgreSQL and Valkey
+        shell: bash
+        run: |
+          compose=(docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml)
+
+          for ((attempt = 1; attempt <= 60; attempt++)); do
+            if "${compose[@]}" exec -T db pg_isready -U saleor >/dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+
+          "${compose[@]}" exec -T db pg_isready -U saleor
+
+          for ((attempt = 1; attempt <= 30; attempt++)); do
+            if "${compose[@]}" exec -T cache valkey-cli ping 2>/dev/null | grep -q PONG; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Valkey did not become ready." >&2
+          exit 1
+
+      - name: Apply Saleor database migrations
+        run: |
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py migrate --noinput
+
+      - name: Seed Saleor test data
+        run: |
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py populatedb --createsuperuser
+
+      - name: Start Saleor API
+        run: |
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml up -d api
+
+      - name: Wait for Saleor GraphQL API
+        shell: bash
+        run: |
+          for ((attempt = 1; attempt <= 90; attempt++)); do
+            response=$(curl --silent --show-error --fail \
+              --request POST http://127.0.0.1:8000/graphql/ \
+              --header "Content-Type: application/json" \
+              --data '{"query":"query CIHealthCheck { __typename }"}' || true)
+
+            if echo "$response" | grep -q '"data"'; then
+              echo "Saleor GraphQL API is ready."
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml logs api
+          echo "Saleor GraphQL API did not become ready." >&2
+          exit 1
+
+      - name: Start Saleor Storefront
+        working-directory: .ci/saleor-storefront
+        env:
+          NEXT_PUBLIC_SALEOR_API_URL: http://127.0.0.1:8000/graphql/
+          NEXT_PUBLIC_STOREFRONT_URL: http://127.0.0.1:3000
+          NEXT_PUBLIC_DEFAULT_CHANNEL: default-channel
+          CONTENT_PROVIDER: saleor
+        shell: bash
+        run: |
+          nohup pnpm dev > "$RUNNER_TEMP/saleor-storefront.log" 2>&1 < /dev/null &
+          storefront_pid=$!
+          echo "$storefront_pid" > "$RUNNER_TEMP/saleor-storefront.pid"
+
+          for ((attempt = 1; attempt <= 90; attempt++)); do
+            if curl --silent --fail http://127.0.0.1:3000/en/default-channel >/dev/null; then
+              echo "Saleor Storefront is ready."
+              exit 0
+            fi
+
+            if ! kill -0 "$storefront_pid" 2>/dev/null; then
+              cat "$RUNNER_TEMP/saleor-storefront.log"
+              echo "Saleor Storefront process exited unexpectedly." >&2
+              exit 1
+            fi
+
+            sleep 4
+          done
+
+          cat "$RUNNER_TEMP/saleor-storefront.log"
+          echo "Saleor Storefront did not become ready." >&2
+          exit 1
+
+      - name: Setup QA framework pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 11.29.1
+          run_install: false
+
+      - name: Install QA framework dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Run API tests
+        run: pnpm test:api
+        env:
+          CI: true
+          SALEOR_API_URL: http://127.0.0.1:8000
+
+      - name: Run Chromium, Firefox, and WebKit UI tests
+        run: pnpm test:ui:engines
+        env:
+          CI: true
+          SALEOR_STOREFRONT_URL: http://127.0.0.1:3000
+
+      - name: Capture diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f "$RUNNER_TEMP/saleor-storefront.log" ]; then
+            cat "$RUNNER_TEMP/saleor-storefront.log"
+          fi
+
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml logs --no-color api db cache || true
+
+      - name: Upload Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: saleor-qa-test-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Stop Saleor services
+        if: always()
+        run: |
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml down --volumes --remove-orphans
