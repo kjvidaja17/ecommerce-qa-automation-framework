@@ -762,3 +762,157 @@ test('API-031 - searches products using a partial name', async ({ request }) => 
   expect(products[0]?.name).toBe('Apple Juice');
   expect(products[0]?.slug).toBe('apple-juice');
 });
+
+test('API-032 - filters products by slug', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProducts($channel: String!, $filter: ProductFilterInput!) {
+          products(first: 10, channel: $channel, filter: $filter) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        filter: {
+          slugs: ['apple-juice'],
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+
+  expect(products).toHaveLength(1);
+  expect(products[0]?.name).toBe('Apple Juice');
+  expect(products[0]?.slug).toBe('apple-juice');
+});
+
+test('API-033 - filters products by multiple slugs', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProducts($channel: String!, $filter: ProductFilterInput!) {
+          products(first: 10, channel: $channel, filter: $filter) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        filter: {
+          slugs: ['apple-juice', 'white-parrot-cusion'],
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+  const productSlugs = products.map(({ slug }) => slug).sort();
+
+  expect(products).toHaveLength(2);
+  expect(productSlugs).toEqual(['apple-juice', 'white-parrot-cusion']);
+});
+
+test('API-034 - filters products by exact name using where', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProductsWhere($channel: String!, $where: ProductWhereInput!) {
+          products(first: 10, channel: $channel, where: $where) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        where: {
+          name: {
+            eq: 'Apple Juice',
+          },
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+
+  expect(products).toHaveLength(1);
+  expect(products[0]?.name).toBe('Apple Juice');
+  expect(products[0]?.slug).toBe('apple-juice');
+});
+
+test('API-035 - sorts products by name in ascending order', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query SortProducts($channel: String!, $sortBy: ProductOrder!) {
+          products(first: 10, channel: $channel, sortBy: $sortBy) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        sortBy: {
+          field: 'NAME',
+          direction: 'ASC',
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+  const productNames = products.map(({ name }) => name);
+
+  expect(products).toHaveLength(10);
+  expect(productNames).toEqual([
+    'Apple Juice',
+    'Banana Juice',
+    'Battle-tested at brands like Lush',
+    'Bean Juice',
+    'Blue Polygon Shirt',
+    'Carrot Juice',
+    'Cubes Fountain Tee',
+    'DRY Sunglasses',
+    'Dark Polygon Tee',
+    'Darko Polo',
+  ]);
+});
