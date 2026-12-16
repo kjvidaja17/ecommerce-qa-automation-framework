@@ -1,5 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
+const saleorApiUrl =
+  process.env.SALEOR_API_URL ?? 'http://localhost:8000';
+
+const storefrontUrl =
+  process.env.SALEOR_STOREFRONT_URL ?? 'http://localhost:3000';
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -20,10 +26,25 @@ export default defineConfig({
 
   outputDir: 'test-results',
 
-  use: {
-    baseURL: process.env.SALEOR_API_URL ?? 'http://localhost:8000',
-    extraHTTPHeaders: {
-      accept: 'application/json',
+  projects: [
+    {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.ts',
+      use: {
+        baseURL: saleorApiUrl,
+        extraHTTPHeaders: {
+          accept: 'application/json',
+        },
+      },
     },
-  },
+    {
+      name: 'ui',
+      testMatch: '**/ui/**/*.spec.ts',
+      use: {
+        baseURL: storefrontUrl,
+        browserName: 'chromium',
+        channel: 'msedge',
+      },
+    },
+  ],
 });
