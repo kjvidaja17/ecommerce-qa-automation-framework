@@ -1044,3 +1044,132 @@ test('API-038 - filters products using OR conditions', async ({ request }) => {
   expect(products).toHaveLength(2);
   expect(productSlugs).toEqual(['apple-juice', 'banana-juice']);
 });
+
+test('API-039 - filters products using AND conditions', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProductsWithAnd($channel: String!, $where: ProductWhereInput!) {
+          products(first: 10, channel: $channel, where: $where) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        where: {
+          AND: [
+            {
+              name: {
+                eq: 'Apple Juice',
+              },
+            },
+            {
+              slug: {
+                eq: 'apple-juice',
+              },
+            },
+          ],
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+
+  expect(products).toHaveLength(1);
+  expect(products[0]?.name).toBe('Apple Juice');
+  expect(products[0]?.slug).toBe('apple-juice');
+});
+
+test('API-040 - returns no products when an AND condition does not match', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProductsWithAnd($channel: String!, $where: ProductWhereInput!) {
+          products(first: 10, channel: $channel, where: $where) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        where: {
+          AND: [
+            {
+              name: {
+                eq: 'Apple Juice',
+              },
+            },
+            {
+              slug: {
+                eq: 'banana-juice',
+              },
+            },
+          ],
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+  expect(body.data?.products.edges).toEqual([]);
+});
+
+test('API-041 - filters products using the name oneOf operator', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProductsByNameOneOf(
+          $channel: String!
+          $where: ProductWhereInput!
+        ) {
+          products(first: 10, channel: $channel, where: $where) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        where: {
+          name: {
+            oneOf: ['Apple Juice', 'Banana Juice'],
+          },
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+  const productSlugs = products.map(({ slug }) => slug).sort();
+
+  expect(products).toHaveLength(2);
+  expect(productSlugs).toEqual(['apple-juice', 'banana-juice']);
+});
