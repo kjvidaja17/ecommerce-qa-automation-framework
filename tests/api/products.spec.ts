@@ -666,3 +666,99 @@ test('API-028 - accepts the minimum backward pagination limit', async ({
   expect(pageInfo?.endCursor).toBeTruthy();
   expect(pageInfo?.startCursor).toBe(pageInfo?.endCursor);
 });
+
+test('API-029 - searches products by name', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query SearchProducts($search: String!, $channel: String!) {
+          products(first: 10, channel: $channel, search: $search) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        search: 'Apple Juice',
+        channel: 'default-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+
+  expect(products).toHaveLength(1);
+  expect(products[0]?.name).toBe('Apple Juice');
+  expect(products[0]?.slug).toBe('apple-juice');
+});
+
+test('API-030 - returns an empty collection when product search has no matches', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query SearchProducts($search: String!, $channel: String!) {
+          products(first: 10, channel: $channel, search: $search) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        search: 'api030-no-matching-product-7f9c2d',
+        channel: 'default-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+  expect(body.data?.products.edges).toEqual([]);
+});
+
+test('API-031 - searches products using a partial name', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query SearchProducts($search: String!, $channel: String!) {
+          products(first: 10, channel: $channel, search: $search) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        search: 'apple',
+        channel: 'default-channel',
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+
+  expect(products).toHaveLength(1);
+  expect(products[0]?.name).toBe('Apple Juice');
+  expect(products[0]?.slug).toBe('apple-juice');
+});
