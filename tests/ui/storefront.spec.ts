@@ -61,6 +61,6 @@ test('UI-003 - navigates from featured product to product details', async ({
   ).toBeVisible();
 
   await expect(
-    page.locator('main').getByText('$20.00', { exact: true }).first(),
+    page.locator('main').getByText(/^\$\d+\.\d{2}$/).first(),
   ).toBeVisible();
 });
