@@ -45,36 +45,32 @@ jobs:
         with:
           node-version: 24
 
-      - name: Apply Storefront pnpm workspace settings
+      - name: Apply Storefront pnpm build allowlist
         working-directory: .ci/saleor-storefront
         shell: bash
         run: |
-          if grep -Eq '^(minimumReleaseAgeExclude|onlyBuiltDependencies):' pnpm-workspace.yaml; then
-            echo "Expected upstream pnpm workspace configuration has changed. Review before proceeding." >&2
+          if ! grep -q '^minimumReleaseAgeExclude:' pnpm-workspace.yaml; then
+            echo "Expected upstream minimumReleaseAgeExclude setting is missing." >&2
             exit 1
           fi
 
-          cat >> pnpm-workspace.yaml <<'EOF'
-
-          minimumReleaseAgeExclude:
-            - "next@16.4.5"
-            - "@next/env@16.4.5"
-            - "@next/playwright@16.4.5"
-            - "@next/swc-darwin-arm64@16.4.5"
-            - "@next/swc-darwin-x64@16.4.5"
-            - "@next/swc-linux-arm64-gnu@16.4.5"
-            - "@next/swc-linux-arm64-musl@16.4.5"
-            - "@next/swc-linux-x64-gnu@16.4.5"
-            - "@next/swc-linux-x64-musl@16.4.5"
-            - "@next/swc-win32-arm64-msvc@16.4.5"
-            - "@next/swc-win32-x64-msvc@16.4.5"
+          if grep -q '^onlyBuiltDependencies:' pnpm-workspace.yaml; then
+            for dependency in "@parcel/watcher" "@swc/core" "esbuild" "unrs-resolver"; do
+              if ! grep -A4 '^onlyBuiltDependencies:' pnpm-workspace.yaml | grep -Fq "$dependency"; then
+                echo "Missing expected build dependency: $dependency" >&2
+                exit 1
+              fi
+            done
+          else
+            cat >> pnpm-workspace.yaml <<'EOF'
 
           onlyBuiltDependencies:
-            - "@parcel/watcher"
-            - "@swc/core"
+            - '@parcel/watcher'
+            - '@swc/core'
             - esbuild
             - unrs-resolver
           EOF
+          fi
       - name: Setup Storefront pnpm
         uses: pnpm/action-setup@v6.1.1
         with:
