@@ -6,6 +6,8 @@ const saleorApiUrl =
 const storefrontUrl =
   process.env.SALEOR_STOREFRONT_URL ?? 'http://localhost:3000';
 
+const uiTestMatch = '**/ui/**/*.spec.ts';
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -39,11 +41,35 @@ export default defineConfig({
     },
     {
       name: 'ui',
-      testMatch: '**/ui/**/*.spec.ts',
+      testMatch: uiTestMatch,
       use: {
         baseURL: storefrontUrl,
         browserName: 'chromium',
         channel: 'msedge',
+      },
+    },
+    {
+      name: 'ui-chromium',
+      testMatch: uiTestMatch,
+      use: {
+        baseURL: storefrontUrl,
+        browserName: 'chromium',
+      },
+    },
+    {
+      name: 'ui-firefox',
+      testMatch: uiTestMatch,
+      use: {
+        baseURL: storefrontUrl,
+        browserName: 'firefox',
+      },
+    },
+    {
+      name: 'ui-webkit',
+      testMatch: uiTestMatch,
+      use: {
+        baseURL: storefrontUrl,
+        browserName: 'webkit',
       },
     },
   ],

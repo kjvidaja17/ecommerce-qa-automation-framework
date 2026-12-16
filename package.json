@@ -7,6 +7,10 @@
   "scripts": {
     "test:api": "playwright test --project=api",
     "test:ui": "playwright test --project=ui",
+    "test:ui:chromium": "playwright test --project=ui-chromium",
+    "test:ui:firefox": "playwright test --project=ui-firefox",
+    "test:ui:webkit": "playwright test --project=ui-webkit",
+    "test:ui:engines": "playwright test --project=ui-chromium --project=ui-firefox --project=ui-webkit",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },

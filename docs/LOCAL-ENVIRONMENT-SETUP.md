@@ -96,9 +96,21 @@ Run API tests:
 
     pnpm test:api
 
-Run UI tests:
+Run UI tests using Microsoft Edge:
 
     pnpm test:ui
+
+Run the additional browser projects individually:
+
+    pnpm test:ui:chromium
+    pnpm test:ui:firefox
+    pnpm test:ui:webkit
+
+Run all three additional browser projects:
+
+    pnpm test:ui:engines
+
+The additional browser commands require their corresponding Playwright browser binaries to be installed.
 
 Run TypeScript type checking:
 
@@ -128,7 +140,7 @@ The API suite currently contains 41 tests covering:
 
 ### UI
 
-The UI suite currently contains 3 tests covering:
+The UI suite currently contains 3 unique test cases, configured to run in all four UI browser projects (12 test executions when all four projects are selected):
 
 - Storefront homepage loading
 - Featured product display
@@ -136,15 +148,22 @@ The UI suite currently contains 3 tests covering:
 
 ### Browser Support
 
-The current local UI project uses:
+The Playwright configuration currently defines these UI projects:
 
-- Playwright browser engine: Chromium
-- Browser channel: Microsoft Edge (`msedge`)
-- Operating system: Windows
+| Project | Browser / Engine | Intended Execution |
+|---|---|---|
+| `ui` | Chromium through installed Microsoft Edge (`msedge`) | Local Windows testing |
+| `ui-chromium` | Playwright-managed Chromium | Additional browser-engine testing |
+| `ui-firefox` | Firefox | Additional browser-engine testing |
+| `ui-webkit` | WebKit | Safari-engine compatibility testing |
 
-On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. The project therefore uses the installed Microsoft Edge browser for local UI execution.
+The existing `pnpm test:ui` command continues to run the Edge project.
 
-Firefox and WebKit projects, additional operating-system coverage, and a cross-browser CI matrix have not yet been configured. They remain planned improvements.
+On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. Edge is therefore used for local UI execution.
+
+The Chromium, Firefox, and WebKit projects are configured, but their browser binaries have not yet been installed and validated in this environment. They are intended for execution in Linux-based CI.
+
+WebKit on Linux provides browser-engine coverage; it does not establish compatibility with the branded Safari browser on macOS. Additional Windows and macOS CI coverage has not yet been implemented.
 
 ## Setup Verification
 
@@ -181,4 +200,4 @@ The QA automation framework currently includes:
 - TypeScript type checking
 - Separate Playwright API and UI projects
 
-Further milestones include expanded UI coverage, cross-browser execution, CI integration, PostgreSQL testing, additional API and end-to-end scenarios, and AI-assisted QA workflows.
+Further milestones include expanded UI coverage, cross-browser execution in CI, additional operating-system validation, CI integration, PostgreSQL testing, additional API and end-to-end scenarios, and AI-assisted QA workflows.
