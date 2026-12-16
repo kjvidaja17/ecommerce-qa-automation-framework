@@ -144,7 +144,7 @@ jobs:
           CONTENT_PROVIDER: saleor
         shell: bash
         run: |
-          nohup pnpm dev > "$RUNNER_TEMP/saleor-storefront.log" 2>&1 < /dev/null &
+          nohup npx --yes --package=pnpm@10.28.1 pnpm dev > "$RUNNER_TEMP/saleor-storefront.log" 2>&1 < /dev/null &
           storefront_pid=$!
           echo "$storefront_pid" > "$RUNNER_TEMP/saleor-storefront.pid"
 
