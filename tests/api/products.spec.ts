@@ -916,3 +916,131 @@ test('API-035 - sorts products by name in ascending order', async ({ request }) 
     'Darko Polo',
   ]);
 });
+
+test('API-036 - sorts products by name in descending order', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query SortProducts($channel: String!, $sortBy: ProductOrder!) {
+          products(first: 10, channel: $channel, sortBy: $sortBy) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        sortBy: {
+          field: 'NAME',
+          direction: 'DESC',
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+  const productNames = products.map(({ name }) => name);
+
+  expect(products).toHaveLength(10);
+  expect(productNames).toEqual([
+    'White Parrot Cushion',
+    'The Dash Cushion',
+    'Team Shirt',
+    'Reversed Monotype Tee',
+    'Plimsolls',
+    "Pirate's Beanie",
+    "Paul's Balance 420",
+    'Own your stack and data',
+    'Neck Warmer',
+    'Monospace Tee',
+  ]);
+});
+
+test('API-037 - returns no products when filtering for unavailable products', async ({
+  request,
+}) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterUnavailableProducts(
+          $channel: String!
+          $filter: ProductFilterInput!
+        ) {
+          products(first: 50, channel: $channel, filter: $filter) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        filter: {
+          isAvailable: false,
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+  expect(body.data?.products.edges).toEqual([]);
+});
+
+test('API-038 - filters products using OR conditions', async ({ request }) => {
+  const { httpResponse, body } =
+    await executeGraphQL<ProductCollectionData>(request, {
+      query: `
+        query FilterProductsWithOr($channel: String!, $where: ProductWhereInput!) {
+          products(first: 10, channel: $channel, where: $where) {
+            edges {
+              node {
+                id
+                name
+                slug
+              }
+            }
+          }
+        }
+      `,
+      variables: {
+        channel: 'default-channel',
+        where: {
+          OR: [
+            {
+              name: {
+                eq: 'Apple Juice',
+              },
+            },
+            {
+              name: {
+                eq: 'Banana Juice',
+              },
+            },
+          ],
+        },
+      },
+    });
+
+  expect(httpResponse.status()).toBe(200);
+  expect(body.errors ?? []).toHaveLength(0);
+  expect(body.data).toBeDefined();
+
+  const products = body.data?.products.edges.map(({ node }) => node) ?? [];
+  const productSlugs = products.map(({ slug }) => slug).sort();
+
+  expect(products).toHaveLength(2);
+  expect(productSlugs).toEqual(['apple-juice', 'banana-juice']);
+});
