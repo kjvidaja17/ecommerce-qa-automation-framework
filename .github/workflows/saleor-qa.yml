@@ -71,16 +71,9 @@ jobs:
             - unrs-resolver
           EOF
           fi
-      - name: Setup Storefront pnpm
-        uses: pnpm/action-setup@v6.1.1
-        with:
-          version: 10.28.1
-          run_install: false
-
-      - name: Install Storefront dependencies
+      - name: Install Storefront dependencies (pnpm 10.28.1)
         working-directory: .ci/saleor-storefront
-        run: pnpm install --frozen-lockfile
-
+        run: npx --yes pnpm@10.28.1 install --frozen-lockfile
       - name: Start Saleor infrastructure
         run: |
           docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml up -d db cache jaeger
