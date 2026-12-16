@@ -1,5 +1,7 @@
 # E-Commerce QA Automation Framework
 
+[![Saleor QA CI](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/workflows/saleor-qa.yml/badge.svg)](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/workflows/saleor-qa.yml)
+
 An independent QA automation portfolio project using Saleor Platform and Saleor Paper as applications under test.
 
 ## Project Objectives
@@ -33,7 +35,7 @@ An independent QA automation portfolio project using Saleor Platform and Saleor 
 | Scripting | PowerShell |
 | Version Control | Git, GitHub |
 | Local UI Browser | Microsoft Edge |
-| Additional UI Browser Engines | Chromium, Firefox, WebKit (configured) |
+| Additional UI Browser Engines | Chromium, Firefox, WebKit (CI-verified on Ubuntu) |
 
 ## Implemented Test Coverage
 
@@ -144,18 +146,49 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 
 ### Browser Execution Status
 
-| Browser Project | Configuration | Execution Status |
+| Browser Project | Configuration | Verified Execution |
 |---|---|---|
-| Microsoft Edge (`ui`) | Configured | Locally executed; 3/3 tests passed |
-| Playwright Chromium (`ui-chromium`) | Configured | Execution pending |
-| Firefox (`ui-firefox`) | Configured | Execution pending |
-| WebKit (`ui-webkit`) | Configured | Execution pending |
+| Microsoft Edge (`ui`) | Configured | Local Windows execution; 3/3 tests passed |
+| Playwright Chromium (`ui-chromium`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
+| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
+| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
 
-Windows Smart App Control blocks the Playwright-managed Chromium executable on the current local machine. Microsoft Edge is therefore used for local UI execution.
+The CI workflow runs the Chromium, Firefox, and WebKit projects. The three unique UI scenarios therefore produce nine UI test executions per successful CI run.
 
-The additional browser projects have been registered and their test discovery verified. Their browser binaries have not yet been installed and validated.
+Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Windows Smart App Control blocks the Playwright-managed Chromium executable on this machine, so Edge is used for local UI testing.
 
-WebKit provides Safari-engine compatibility coverage, but running WebKit on Linux does not establish compatibility with the branded Safari browser on macOS.
+WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser on macOS. Windows CI and native macOS Safari validation remain future work.
+
+## Continuous Integration
+
+GitHub Actions runs the Saleor QA workflow defined in `.github/workflows/saleor-qa.yml`.
+
+The workflow runs on:
+
+- Pushes to `main`.
+- Pull requests targeting `main`.
+- Manual workflow dispatch.
+
+The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, installs each project's dependencies using its declared pnpm version, initializes PostgreSQL and Saleor, starts the storefront, and runs the regression suite.
+
+### Verified CI Coverage
+
+| Validation | Result |
+|---|---:|
+| API test executions | 41 passed |
+| Chromium UI executions | 3 passed |
+| Firefox UI executions | 3 passed |
+| WebKit UI executions | 3 passed |
+| Total test executions | **50 passed** |
+| TypeScript typecheck | Passed |
+
+The three UI scenarios are executed in each of the three CI browser engines, giving nine UI executions. Together with 41 API tests, this produces 50 test executions per successful CI run.
+
+The first fully successful pipeline completed on December 16, 2026: [View GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926).
+
+Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
+
+The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not currently run Microsoft Edge on Windows or native Safari on macOS.
 
 ## Project Status
 
@@ -168,22 +201,29 @@ WebKit provides Safari-engine compatibility coverage, but running WebKit on Linu
 - Separate API and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
+- CI-verified Chromium, Firefox, and WebKit UI execution on Ubuntu.
+- GitHub Actions CI workflow with pinned Saleor revisions.
+- Automated database migration and Saleor test-data initialization in CI.
 - TypeScript validation.
+- Playwright report and test-result artifact upload.
 
 ### Planned Development
 
 - Expanded storefront UI automation.
-- Cross-browser execution in GitHub Actions.
 - Windows Edge CI compatibility testing.
-- macOS Safari compatibility validation.
-- Product variant and attribute testing.
+- Native macOS Safari compatibility validation.
+- More extensive product variant and attribute testing.
 - Cart and checkout workflow testing.
 - Customer and order API coverage.
 - Automated PostgreSQL database testing and data validation.
 - Python utilities and supporting test scripts.
-- GitHub Actions CI/CD integration.
 - Integrated API, UI, and database end-to-end testing.
 - AI-assisted test design, analysis, and QA workflows.
+
+## Engineering Documentation
+
+- [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) — application setup, configuration, and test execution.
+- [Engineering Decisions, Observations & Lessons Learned](docs/ENGINEERING-DECISIONS.md) — project history, technical decisions, troubleshooting, and lessons learned.
 
 ## Disclaimer
 

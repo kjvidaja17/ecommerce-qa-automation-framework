@@ -1,0 +1,563 @@
+# Engineering Decisions, Observations & Lessons Learned
+
+## Purpose
+
+This document records significant engineering decisions, environment observations, implementation challenges, troubleshooting activities, and lessons learned throughout the development of this QA automation portfolio.
+
+It is organized chronologically and by technical topic rather than as a conversation log.
+
+The objective is to demonstrate the engineering process behind the framework: identifying problems, investigating root causes, implementing solutions, and validating the results.
+
+This document is maintained as the project evolves.
+
+## Project Context
+
+This is an independent end-to-end e-commerce QA automation portfolio built around two open-source applications:
+
+- **Backend:** Saleor Platform
+- **Storefront:** Saleor Paper / Next.js
+
+The QA framework is built with Playwright and TypeScript.
+
+The project aims to demonstrate reusable API automation, UI testing, GraphQL validation, database testing, cross-browser execution, continuous integration, and eventually AI-assisted QA workflows.
+
+### Current environment baseline
+
+| Component | Technology / Configuration |
+|---|---|
+| Backend | Saleor Platform 3.23 |
+| Storefront | Saleor Paper / Next.js |
+| API | GraphQL |
+| Database | PostgreSQL 15 |
+| Cache | Valkey 8.1 |
+| Automation | Playwright |
+| Framework language | TypeScript |
+| Runtime | Node.js 24 |
+| QA framework package manager | pnpm 11.29.1 |
+| Storefront package manager | pnpm 10.28.1 |
+| Local operating system | Windows 11 |
+| Local UI browser | Microsoft Edge |
+| CI operating system | Ubuntu GitHub-hosted runner |
+| CI browser engines | Chromium, Firefox, WebKit |
+
+The Saleor repositories are maintained separately from this QA framework.
+
+## 1. Project Development History
+
+### 1.1 Repository initialization and local environment
+
+**Commits:** `1277556`, `999f148`
+
+The project began with the creation of the QA automation repository and documentation for the local Saleor application environment.
+
+The initial environment used Docker Compose to run the Saleor backend and its supporting services.
+
+The main components were:
+
+- Saleor API
+- PostgreSQL
+- Valkey
+- Saleor Dashboard
+- Supporting application services
+- Saleor Paper storefront
+
+The local application environment was established before expanding the automated test coverage.
+
+**Engineering lesson:** Establishing a reproducible application under test is a prerequisite for meaningful API and UI automation. Tests should not depend on an application environment that has not been independently verified.
+
+### 1.2 Reusable GraphQL API automation framework
+
+**Commit:** `05f9061`
+
+The initial automation framework introduced a reusable Playwright API testing structure for communicating with the Saleor GraphQL API.
+
+The objective was to separate reusable API request functionality from individual test scenarios.
+
+This provided a foundation for expanding API coverage without duplicating request-handling logic across tests.
+
+**Engineering lesson:** Reusable test infrastructure makes a growing test suite easier to maintain and extend.
+
+### 1.3 Product collection and product detail coverage
+
+**Commits:** `fdbf13d`, `2b1d665`
+
+API automation was expanded to cover product collection retrieval and individual product details.
+
+This established positive API scenarios around the main product data used by an e-commerce storefront.
+
+### 1.4 Negative GraphQL validation scenarios
+
+**Commits:** `0516874`, `1eae334`, `7abf914`, `e55fdf3`
+
+The API suite was expanded beyond successful requests.
+
+Scenarios included:
+
+- Unknown GraphQL fields.
+- Requests for nonexistent products.
+- Missing GraphQL variables.
+- Null GraphQL variables.
+
+These tests help validate how the API handles malformed or invalid requests instead of testing only successful application behavior.
+
+**Engineering lesson:** Negative testing is important for verifying error handling, input validation, and API contract behavior.
+
+### 1.5 Pagination and cursor validation
+
+**Commits:** `3a436c8`, `d723293`
+
+Pagination testing was expanded to cover malformed cursors and boundary behavior.
+
+The malformed cursor scenarios increased the suite to 22 passing tests at that milestone. Further pagination boundary coverage brought the suite to 25 passing tests.
+
+Additional scenarios covered cursor-based pagination behavior and boundary conditions.
+
+**Engineering lesson:** Testing pagination requires more than confirming that a first page can be retrieved. Cursor validity, page boundaries, ordering, and forward/backward navigation also need attention.
+
+### 1.6 Initial storefront UI automation
+
+**Commit:** `960c75e`
+
+The first three unique UI test cases were added:
+
+| ID | Test Scenario |
+|---|---|
+| UI-001 | Storefront homepage loading |
+| UI-002 | Featured products displayed on the homepage |
+| UI-003 | Navigation from a featured product to its product details |
+
+The UI suite uses Playwright's browser automation capabilities to validate user-facing behavior.
+
+### 1.7 Browser project expansion
+
+**Commits:** `c6620ae`, `30885bf`
+
+The Playwright configuration was expanded to define separate UI browser projects:
+
+- `ui`: Microsoft Edge through Playwright's installed Edge channel.
+- `ui-chromium`: Playwright-managed Chromium.
+- `ui-firefox`: Playwright-managed Firefox.
+- `ui-webkit`: Playwright-managed WebKit.
+
+The same three unique UI scenarios can execute across all four projects.
+
+This provides 12 possible UI test executions when all four browser projects are selected.
+
+The CI workflow currently executes the three managed browser engines, resulting in nine UI executions. The Edge project remains available for local Windows testing.
+
+**Engineering lesson:** Browser configuration and browser execution are separate concerns. A project can be configured even when its browser binary is unavailable in a particular environment.
+
+## 2. Environment and Compatibility Observations
+
+### 2.1 Windows Smart App Control and Playwright-managed Chromium
+
+**Observation**
+
+Windows Smart App Control blocked Playwright-managed Chromium executables on the local development machine.
+
+Code Integrity events identified executable and library blocking involving Playwright's Chromium installation.
+
+This prevented reliable local execution using the managed Chromium browser.
+
+**Resolution**
+
+Microsoft Edge was configured as the local UI browser through Playwright's `msedge` channel.
+
+The Windows security feature was left enabled.
+
+GitHub Actions uses a Linux runner, where Playwright-managed Chromium, Firefox, and WebKit were successfully installed and executed.
+
+**Outcome**
+
+- Microsoft Edge works for local Windows UI testing.
+- Chromium, Firefox, and WebKit work in Linux CI.
+- Disabling Windows security protections is not required.
+
+**Lesson**
+
+A testing environment should adapt to legitimate operating-system security constraints rather than weakening security controls unnecessarily.
+
+### 2.2 PostgreSQL port conflict
+
+**Observation**
+
+The local Windows environment already had a PostgreSQL installation using the default host port.
+
+Running Saleor's PostgreSQL container on the same host port would create a conflict.
+
+**Resolution**
+
+A local-only `docker-compose.override.yml` was used to expose the container database through:
+
+`127.0.0.1:5433:5432`
+
+The PostgreSQL container continues to listen on port 5432 internally.
+
+**Outcome**
+
+The Saleor database can run alongside the existing local PostgreSQL installation.
+
+The local override is not part of the QA framework repository and is not required by the GitHub Actions environment.
+
+**Lesson**
+
+Local machine-specific configuration should be separated from the reproducible application and CI configuration.
+
+### 2.3 Separate Saleor repositories
+
+**Observation**
+
+Saleor Platform and Saleor Paper are independent repositories with their own dependency configurations and development workflows.
+
+Their local working trees can also contain changes that are not part of their upstream commits.
+
+**Resolution**
+
+The CI workflow checks out specific upstream revisions:
+
+| Repository | Pinned Revision |
+|---|---|
+| Saleor Platform | `ab6315bd59c58b4815175df4c679107ff9695be4` |
+| Saleor Storefront | `61673d282c988ac92ec9a3a2bb55b9588017e41d` |
+
+CI does not depend on uncommitted changes in the local Saleor repositories.
+
+**Lesson**
+
+Pinning application-under-test revisions makes CI more reproducible and avoids accidental dependencies on local working-tree modifications.
+
+## 3. Dependency and Package Manager Decisions
+
+### 3.1 Different pnpm versions
+
+**Observation**
+
+The Storefront and QA framework declare different package manager versions:
+
+| Project | pnpm Version |
+|---|---|
+| Saleor Storefront | 10.28.1 |
+| QA automation framework | 11.29.1 |
+
+The first CI implementation attempted to initialize the Storefront package manager through `pnpm/action-setup`.
+
+The action resolved the root QA framework `package.json`, which declared pnpm 11.29.1, and detected a conflict with the explicitly requested Storefront version 10.28.1.
+
+**Resolution**
+
+The Storefront dependencies are installed with an explicit package manager invocation:
+
+`npx --yes pnpm@10.28.1 install --frozen-lockfile`
+
+The QA framework continues using `pnpm/action-setup` with pnpm 11.29.1.
+
+**Outcome**
+
+Both repositories install dependencies using their own declared package manager versions.
+
+**Lesson**
+
+A monorepo-style CI workspace containing independent repositories must resolve package manager versions from the correct project, not assume a single package manager version applies to everything.
+
+### 3.2 Storefront package build allowlist
+
+**Observation**
+
+The local Storefront `pnpm-workspace.yaml` contained additional dependency build configuration.
+
+The pinned upstream revision already included `minimumReleaseAgeExclude`, but did not contain the local `onlyBuiltDependencies` configuration.
+
+The first CI implementation incorrectly treated the existing release-age setting as a conflict and stopped execution.
+
+**Resolution**
+
+The CI workflow verifies that the expected upstream release-age exclusion setting exists and adds the missing `onlyBuiltDependencies` allowlist only when it is absent.
+
+The allowlist includes:
+
+- `@parcel/watcher`
+- `@swc/core`
+- `esbuild`
+- `unrs-resolver`
+
+**Outcome**
+
+The Storefront dependency installation passed in GitHub Actions.
+
+**Lesson**
+
+Before modifying a pinned dependency configuration, compare the local configuration with the actual pinned upstream revision. Do not assume every local change is absent upstream.
+
+### 3.3 Storefront startup and pnpm availability
+
+**Observation**
+
+The Storefront dependency installation succeeded, but its startup step initially failed:
+
+`nohup: failed to run command 'pnpm': No such file or directory`
+
+Using `npx` to install dependencies did not automatically make pnpm available in the later CI step.
+
+The Storefront's `predev` lifecycle also invokes pnpm for code generation.
+
+**Resolution**
+
+The startup command was changed to:
+
+`nohup npx --yes --package=pnpm@10.28.1 pnpm dev`
+
+This exposes the correct pnpm executable to the Storefront startup process and its child scripts.
+
+**Outcome**
+
+Storefront startup and readiness checks subsequently passed.
+
+**Lesson**
+
+A tool available to one CI step is not necessarily available to another. Background processes and lifecycle scripts must also receive the required runtime dependencies and PATH configuration.
+
+## 4. API and UI Test Design Observations
+
+### 4.1 Stable Saleor test data
+
+The API test suite depends on Saleor's seeded test data.
+
+The CI workflow uses the same Saleor database initialization process as the local application:
+
+1. Start PostgreSQL and supporting services.
+2. Apply database migrations.
+3. Run Saleor's `populatedb` command.
+4. Start the Saleor API.
+5. Verify GraphQL API readiness before tests execute.
+
+The seeded product catalog provides the application data used by product retrieval, pagination, and storefront UI scenarios.
+
+**Lesson**
+
+Automated tests that depend on application fixtures should use a controlled and reproducible data initialization strategy.
+
+### 4.2 Promotional pricing and a brittle UI assertion
+
+**Observation**
+
+UI-003 initially asserted that the Monospace Tee product detail page displayed exactly `$20.00`.
+
+GitHub Actions executed the test in Chromium, Firefox, and WebKit. All three executions failed on the same price assertion.
+
+The captured browser DOM showed:
+
+- Product: Monospace Tee.
+- Current displayed price: `$12.00`.
+- Size variants marked as 40% off.
+
+The seeded Saleor data included promotional pricing. The actual displayed price was therefore different from the hardcoded test expectation.
+
+**Root Cause**
+
+The test assumed a fixed product price even though the seeded product data included a promotion.
+
+The failure was consistent across all three browser engines, indicating a shared test-data expectation problem rather than an independent browser compatibility defect.
+
+**Resolution**
+
+The exact `$20.00` locator was replaced with a currency-format assertion:
+
+`page.locator('main').getByText(/^\$\d+\.\d{2}$/).first()`
+
+The test still verifies that a formatted price is visible without assuming a specific promotional price.
+
+**Outcome**
+
+- The corrected UI-003 passed locally in Microsoft Edge.
+- UI-003 subsequently passed in Chromium, Firefox, and WebKit in CI.
+- The complete cross-browser UI suite passed.
+
+**Lesson**
+
+UI tests should validate the intended behavior without making unnecessary assumptions about mutable test data.
+
+A navigation test should confirm that a valid product detail page loads and displays a price. Exact promotional-price calculations should be tested separately with dedicated API/UI assertions.
+
+### 4.3 Browser execution and operating-system scope
+
+The project currently has four UI browser projects:
+
+| Browser Project | Current Execution |
+|---|---|
+| Microsoft Edge | Local Windows |
+| Chromium | GitHub Actions on Ubuntu |
+| Firefox | GitHub Actions on Ubuntu |
+| WebKit | GitHub Actions on Ubuntu |
+
+The GitHub Actions workflow uses `pnpm test:ui:engines`, which selects Chromium, Firefox, and WebKit.
+
+WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser running on macOS.
+
+**Lesson**
+
+Browser-engine coverage and operating-system/browser-product compatibility are different validation dimensions.
+
+## 5. CI Implementation and Troubleshooting History
+
+### 5.1 CI workflow design
+
+The GitHub Actions workflow is:
+
+`.github/workflows/saleor-qa.yml`
+
+It triggers on:
+
+- Pushes to `main`.
+- Pull requests targeting `main`.
+- Manual workflow dispatch.
+
+The workflow uses an Ubuntu GitHub-hosted runner.
+
+The main sequence is:
+
+1. Check out the QA framework.
+2. Check out pinned Saleor Platform and Storefront revisions.
+3. Install Node.js.
+4. Install Storefront dependencies using pnpm 10.28.1.
+5. Start PostgreSQL, Valkey, and Jaeger.
+6. Wait for database and cache readiness.
+7. Apply Saleor database migrations.
+8. Populate the Saleor test database.
+9. Start the Saleor API.
+10. Verify GraphQL API readiness.
+11. Start the Saleor storefront.
+12. Install QA framework dependencies using pnpm 11.29.1.
+13. Install Playwright browsers and required system dependencies.
+14. Run TypeScript validation.
+15. Run API tests.
+16. Run Chromium, Firefox, and WebKit UI tests.
+17. Upload Playwright reports.
+18. Stop Saleor services and remove the temporary database volumes.
+
+Playwright HTML reports and test result artifacts are uploaded even when the test run fails. The artifact retention period is 14 days.
+
+### 5.2 Workflow validation with actionlint
+
+The workflow was validated using the official `actionlint` Docker image.
+
+The initial validation identified ShellCheck warnings (`SC2034`) because Bash retry-loop variables were declared but not referenced.
+
+**Resolution**
+
+The retry loops were converted to Bash arithmetic loops, referencing the counter in the loop condition and increment.
+
+The resulting workflow passed actionlint validation.
+
+**Lesson**
+
+A valid YAML file is not necessarily a valid or maintainable GitHub Actions workflow. Workflow linting and embedded shell-script validation should be performed before committing.
+
+### 5.3 CI failure and correction history
+
+The following table records the actual CI troubleshooting progression.
+
+| CI Run / Commit | Problem | Resolution |
+|---|---|---|
+| `49804798127` / `7e8d301` | Storefront workspace configuration guard rejected an existing upstream setting | Corrected the guard to preserve existing release-age exclusions and add only missing build dependencies |
+| `49805542026` / `b3bfe7f` | pnpm Action detected conflicting package manager versions | Removed the conflicting Storefront setup action and used an explicit pnpm 10.28.1 invocation |
+| `49806103457` / `cdcbb1b` | Storefront startup could not locate pnpm | Used npx to expose pnpm to the startup process and its lifecycle scripts |
+| `49807499371` / `dbee41d` | UI-003 expected a fixed `$20.00` price, while Saleor rendered `$12.00` due to a promotion | Changed the assertion to verify formatted currency rather than a fixed amount |
+| `49810079926` / `3f3d8f3` | All environment and test stages completed successfully | First fully successful CI run |
+
+### 5.4 First successful CI milestone
+
+**Date:** December 16, 2026
+
+**Successful GitHub Actions run:** [49810079926](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926)
+
+The first fully successful pipeline completed:
+
+| Validation | Result |
+|---|---|
+| Saleor environment initialization | Passed |
+| PostgreSQL migrations | Passed |
+| Saleor test data seeding | Passed |
+| GraphQL API readiness | Passed |
+| Storefront startup | Passed |
+| Playwright browser installation | Passed |
+| TypeScript validation | Passed |
+| API regression tests | 41 passed |
+| Chromium UI tests | 3 passed |
+| Firefox UI tests | 3 passed |
+| WebKit UI tests | 3 passed |
+
+**Total:** 50 successful test executions.
+
+There are 44 unique test cases: 41 API tests and 3 UI scenarios. The three UI scenarios each execute in three CI browser engines, producing nine UI executions.
+
+The Microsoft Edge UI project is additionally available for local Windows testing and is not part of the 50-execution GitHub Actions run.
+
+**Achievement**
+
+The pipeline now demonstrates an integrated, reproducible e-commerce QA environment that initializes the application, validates its API, starts the storefront, and runs cross-browser UI regression tests.
+
+## 6. Current Technical Decisions
+
+The following decisions currently guide the project:
+
+| Area | Decision | Reason |
+|---|---|---|
+| Application under test | Saleor Platform and Paper | Realistic open-source e-commerce application |
+| API automation | Playwright API testing | Shared test framework and API/UI integration |
+| UI automation | Playwright with TypeScript | Reusable browser automation |
+| Local Windows browser | Microsoft Edge | Playwright-managed Chromium is blocked by local security controls |
+| CI browser engines | Chromium, Firefox, WebKit | Cross-browser coverage on Linux |
+| Database initialization | Saleor migrations and `populatedb` | Reproducible test fixtures |
+| Application revisions | Pin upstream Git commit SHAs | Reduce CI drift |
+| Package managers | Preserve each repository's declared version | Avoid dependency compatibility conflicts |
+| Local database port | PostgreSQL exposed through port 5433 | Avoid conflict with host PostgreSQL |
+| CI database port | PostgreSQL container port 5432 | Use the normal Compose configuration |
+| CI validation | actionlint, TypeScript, API and UI tests | Validate workflow, code and application behavior |
+
+## 7. Known Limitations
+
+The following capabilities are not yet implemented or fully validated:
+
+- Automated PostgreSQL database testing and data validation.
+- Dedicated Windows GitHub Actions execution.
+- Native macOS Safari compatibility testing.
+- Expanded storefront UI workflows.
+- Product variant and attribute coverage beyond current scenarios.
+- Cart and checkout automation.
+- Expanded customer and order API coverage.
+- Python utilities and supporting test scripts.
+- Integrated API, UI, and database end-to-end validation.
+- AI-assisted test design, failure analysis, and QA workflow automation.
+
+The existing CI pipeline executes on Ubuntu only. It should not be described as cross-operating-system testing.
+
+## 8. Future Engineering Improvements
+
+Planned improvements include:
+
+1. Expand storefront UI coverage with product listing, product details, variant selection, cart, and checkout scenarios.
+2. Add database assertions and PostgreSQL test automation.
+3. Introduce Python utilities where they provide measurable value.
+4. Add integrated API, UI, and database validation workflows.
+5. Add Windows CI coverage for Edge and evaluate additional Windows browser execution.
+6. Add macOS CI for actual Safari compatibility validation.
+7. Explore AI-assisted test generation, test data analysis, failure classification, and automated QA workflows.
+8. Improve CI performance through dependency and browser caching where appropriate.
+9. Expand test reports and test-result traceability.
+
+## 9. Documentation and Maintenance Policy
+
+This document should be updated when a milestone introduces:
+
+- A meaningful technical decision.
+- A significant environment or compatibility observation.
+- A reproducible defect and confirmed root cause.
+- A non-obvious implementation workaround.
+- A change in test coverage or CI architecture.
+- A newly verified limitation or capability.
+
+Only verified findings should be presented as resolved.
+
+Failed experiments may be documented when they provide a useful engineering lesson, but should be clearly distinguished from the final implementation.
+
+The goal is to keep this document useful for technical reviewers, future contributors, and project maintenance, not to reproduce every development conversation.

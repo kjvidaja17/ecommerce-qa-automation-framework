@@ -140,7 +140,7 @@ The API suite currently contains 41 tests covering:
 
 ### UI
 
-The UI suite currently contains 3 unique test cases, configured to run in all four UI browser projects (12 test executions when all four projects are selected):
+The UI suite contains 3 unique test cases. With all four UI projects and their browser binaries available, the configuration represents 12 project/test executions. The current GitHub Actions workflow selects Chromium, Firefox, and WebKit, producing 9 UI executions per CI run. Local Windows execution currently uses Microsoft Edge.
 
 - Storefront homepage loading
 - Featured product display
@@ -148,22 +148,107 @@ The UI suite currently contains 3 unique test cases, configured to run in all fo
 
 ### Browser Support
 
-The Playwright configuration currently defines these UI projects:
+The Playwright configuration defines four UI projects:
 
-| Project | Browser / Engine | Intended Execution |
+| Project | Browser / Engine | Verified Execution |
 |---|---|---|
-| `ui` | Chromium through installed Microsoft Edge (`msedge`) | Local Windows testing |
-| `ui-chromium` | Playwright-managed Chromium | Additional browser-engine testing |
-| `ui-firefox` | Firefox | Additional browser-engine testing |
-| `ui-webkit` | WebKit | Safari-engine compatibility testing |
+| `ui` | Microsoft Edge (`msedge`) | Local Windows; 3/3 tests passed |
+| `ui-chromium` | Playwright-managed Chromium | GitHub Actions on Ubuntu; 3/3 tests passed |
+| `ui-firefox` | Firefox | GitHub Actions on Ubuntu; 3/3 tests passed |
+| `ui-webkit` | WebKit | GitHub Actions on Ubuntu; 3/3 tests passed |
 
-The existing `pnpm test:ui` command continues to run the Edge project.
+The `pnpm test:ui` command runs the Microsoft Edge project locally.
 
-On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. Edge is therefore used for local UI execution.
+On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. Microsoft Edge is used for local UI execution without disabling Windows security protections.
 
-The Chromium, Firefox, and WebKit projects are configured, but their browser binaries have not yet been installed and validated in this environment. They are intended for execution in Linux-based CI.
+The Chromium, Firefox, and WebKit browser binaries have been installed and successfully executed in GitHub Actions on Ubuntu.
 
-WebKit on Linux provides browser-engine coverage; it does not establish compatibility with the branded Safari browser on macOS. Additional Windows and macOS CI coverage has not yet been implemented.
+WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser on macOS. Native macOS Safari validation and Windows CI execution have not yet been implemented.
+
+## GitHub Actions CI
+
+The workflow is defined in `.github/workflows/saleor-qa.yml`.
+
+It runs automatically on pushes to `main` and pull requests targeting `main`. It can also be started manually through GitHub Actions using `workflow_dispatch`.
+
+### CI Environment
+
+| Component | Configuration |
+|---|---|
+| Runner | GitHub-hosted Ubuntu |
+| Node.js | 24.x |
+| Storefront package manager | pnpm 10.28.1 |
+| QA framework package manager | pnpm 11.29.1 |
+| API | Saleor GraphQL |
+| Database | PostgreSQL 15 |
+| Cache | Valkey 8.1 |
+| UI engines | Chromium, Firefox, WebKit |
+
+The workflow checks out pinned revisions of Saleor Platform and Saleor Storefront to reduce changes caused by upstream repository updates.
+
+### CI Execution Sequence
+
+1. Install Storefront dependencies.
+2. Start PostgreSQL, Valkey, and supporting services.
+3. Apply Saleor database migrations.
+4. Populate the Saleor test database.
+5. Start the Saleor API and verify GraphQL readiness.
+6. Start the Storefront and verify its readiness.
+7. Install QA framework dependencies and Playwright browsers.
+8. Run TypeScript validation.
+9. Execute API tests.
+10. Execute Chromium, Firefox, and WebKit UI tests.
+11. Upload Playwright reports and test results.
+12. Stop services and remove temporary CI database volumes.
+
+### Verified CI Results
+
+The first successful complete CI run occurred on December 16, 2026.
+
+| Validation | Result |
+|---|---:|
+| API tests | 41 passed |
+| Chromium UI executions | 3 passed |
+| Firefox UI executions | 3 passed |
+| WebKit UI executions | 3 passed |
+| Total test executions | **50 passed** |
+| TypeScript typecheck | Passed |
+
+There are 44 unique test cases: 41 API tests and 3 UI scenarios. Each UI scenario executes in three CI browser engines, producing 9 UI executions.
+
+[View the successful GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926).
+
+### Monitoring CI Runs
+
+The GitHub CLI can be used to inspect workflow activity:
+
+List recent CI runs:
+
+    gh run list --workflow saleor-qa.yml --limit 5
+
+View a specific run:
+
+    gh run view <run-id>
+
+Inspect a run's logs:
+
+    gh run view <run-id> --log
+
+Monitor a running workflow:
+
+    gh run watch <run-id>
+
+### Downloading Playwright Artifacts
+
+The workflow uploads the Playwright HTML report and test results as a GitHub Actions artifact named `saleor-qa-test-results`.
+
+Artifacts are retained for 14 days.
+
+Download an artifact using:
+
+    gh run download <run-id> --name saleor-qa-test-results --dir .ci\ci-artifacts
+
+The downloaded directory contains the HTML report and available test-result data.
 
 ## Setup Verification
 
@@ -186,18 +271,38 @@ The automated API and UI test suites have also been executed successfully, and T
 ## Known Observations and Limitations
 
 - Paper reported that no `storefront-*` content models were found for the default channel and used its built-in code defaults. This did not prevent the storefront or product catalog from functioning.
-- Local UI automation uses Microsoft Edge because Smart App Control blocks the Playwright-managed Chromium executable on this machine. Disabling Windows security protections is not required for the current setup.
-- Automated PostgreSQL database testing, Firefox and WebKit coverage, and cross-operating-system CI execution are not implemented yet.
+- Windows Smart App Control blocks the Playwright-managed Chromium executable locally. Microsoft Edge is used for local UI execution without disabling Windows security protections.
+- GitHub Actions currently validates Chromium, Firefox, and WebKit on Ubuntu only. This does not establish native macOS Safari or Windows browser compatibility.
+- Automated PostgreSQL testing and database data validation are not implemented yet.
+- Expanded cart, checkout, customer, and order scenarios remain planned.
+- Python utilities and AI-assisted QA workflows remain planned.
 
 ## Current Status
 
-The local Saleor application environment is established and manually verified.
+The local Saleor application environment is established and manually verified. The GitHub Actions CI pipeline has also completed a full successful run.
 
 The QA automation framework currently includes:
 
-- 41 API tests
-- 3 UI tests
-- TypeScript type checking
-- Separate Playwright API and UI projects
+- 41 automated API tests.
+- 3 unique storefront UI test cases.
+- 9 successful CI UI executions across Chromium, Firefox, and WebKit.
+- Local Microsoft Edge UI execution.
+- TypeScript type checking.
+- GitHub Actions CI with Saleor initialization, database seeding, and Playwright artifact upload.
 
-Further milestones include expanded UI coverage, cross-browser execution in CI, additional operating-system validation, CI integration, PostgreSQL testing, additional API and end-to-end scenarios, and AI-assisted QA workflows.
+### Remaining Milestones
+
+- Expanded storefront UI automation.
+- Product variant and attribute testing.
+- Cart and checkout workflows.
+- Expanded customer and order API coverage.
+- PostgreSQL database testing and data validation.
+- Windows Edge CI and native macOS Safari validation.
+- Python utilities and supporting scripts.
+- Integrated API, UI, and database end-to-end testing.
+- AI-assisted test design and QA workflows.
+
+## Related Documentation
+
+- [Engineering Decisions, Observations & Lessons Learned](ENGINEERING-DECISIONS.md)
+- [Project README](../README.md)
