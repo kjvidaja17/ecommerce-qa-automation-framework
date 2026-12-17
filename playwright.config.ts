@@ -17,6 +17,10 @@ export default defineConfig({
 
   timeout: 30_000,
 
+  use: {
+    trace: 'retain-on-failure',
+  },
+
   expect: {
     timeout: 5_000,
   },
