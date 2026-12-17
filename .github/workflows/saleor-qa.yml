@@ -79,6 +79,7 @@ jobs:
           key: storefront-pnpm-v10-${{ runner.os }}-${{ hashFiles('.ci/saleor-storefront/pnpm-lock.yaml') }}
           restore-keys: |
             storefront-pnpm-v10-${{ runner.os }}-
+          save-always: true
 
       - name: Install Storefront dependencies (pnpm 10.28.1)
         working-directory: .ci/saleor-storefront
@@ -189,6 +190,7 @@ jobs:
           key: qa-pnpm-v11-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             qa-pnpm-v11-${{ runner.os }}-
+          save-always: true
 
       - name: Install QA framework dependencies
         run: pnpm install --frozen-lockfile
