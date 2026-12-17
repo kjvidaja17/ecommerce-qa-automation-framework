@@ -153,11 +153,11 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 | Browser Project | Configuration | Verified Execution |
 |---|---|---|
 | Microsoft Edge (`ui`) | Configured | Local Windows execution; 7/7 tests passed |
-| Playwright Chromium (`ui-chromium`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
-| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
-| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| Playwright Chromium (`ui-chromium`) | Configured | Local Windows execution; 7/7 tests passed |
+| Firefox (`ui-firefox`) | Configured | Local Windows execution; 7/7 tests passed |
+| WebKit (`ui-webkit`) | Configured | Local Windows execution; 7/7 tests passed |
 
-The latest local UI suite contains seven unique scenarios. The latest successful CI run predates UI-004 through UI-007, so execution of all seven scenarios in Chromium, Firefox, and WebKit remains pending the next CI run.
+The latest local cross-browser regression completed successfully on Windows: all seven UI scenarios passed in Chromium, Firefox, and WebKit (21/21 executions). CI coverage remains at the previously verified three UI scenarios per browser until the next CI run.
 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Windows Smart App Control blocks the Playwright-managed Chromium executable on this machine, so Edge is used for local UI testing.
 
@@ -206,7 +206,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Separate API and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
-- CI-verified Chromium, Firefox, and WebKit execution for the previous three UI scenarios.
+- Locally verified Chromium, Firefox, and WebKit execution for all seven UI scenarios (21/21 executions).
 - GitHub Actions CI workflow with pinned Saleor revisions.
 - Automated database migration and Saleor test-data initialization in CI.
 - TypeScript validation.

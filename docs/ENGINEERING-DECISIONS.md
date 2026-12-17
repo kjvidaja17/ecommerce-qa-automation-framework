@@ -597,11 +597,15 @@ The local regression suite has since expanded beyond the coverage recorded in CI
 | UI test cases | 7 |
 | Unique test cases | 48 |
 | Microsoft Edge UI executions | 7 passed |
+| Chromium UI executions | 7 passed |
+| Firefox UI executions | 7 passed |
+| WebKit UI executions | 7 passed |
+| Total cross-browser UI executions | **21 passed** |
 | TypeScript typecheck | Passed |
 
-The previous successful CI run verified 41 API tests and three UI scenarios across three browser engines: 50 executions and 44 unique test cases.
+The local Windows cross-browser regression now verifies all seven UI scenarios across Chromium, Firefox, and WebKit: 21/21 executions passed. Microsoft Edge also retains its separate 7/7 local verification.
 
-With seven UI scenarios selected across the three CI browser engines, the expected updated CI total is 62 executions: 41 API executions and 21 UI executions. This remains an expected result until the updated workflow completes successfully.
+The previous successful CI run verified 41 API tests and three UI scenarios across three browser engines: 50 executions and 44 unique test cases. The updated 62-execution CI result remains pending.
 
 ## 6. Current Technical Decisions
 
