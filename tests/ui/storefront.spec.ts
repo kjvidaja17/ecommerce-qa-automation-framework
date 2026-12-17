@@ -157,6 +157,7 @@ test('UI-007 - adds a product to the cart and updates its quantity', async ({
 
   await expect(cartButton).toBeVisible();
   await cartButton.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 
   await expect(page.getByText('(1 item)', { exact: true })).toBeVisible();
 
