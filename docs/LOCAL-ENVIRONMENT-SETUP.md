@@ -23,8 +23,8 @@ Host environment:
 
 - Windows 11
 - Windows PowerShell 5.1
-- Docker Engine 29.7.2
-- Docker Compose 5.5.1
+- Docker Engine 29.10.1
+- Docker Compose 5.8.1
 - Node.js 24.15.0
 - Microsoft Edge (installed locally)
 
@@ -157,7 +157,7 @@ The Playwright configuration defines four UI projects:
 | `ui-firefox` | Firefox | GitHub Actions on Ubuntu; 3/3 tests passed |
 | `ui-webkit` | WebKit | GitHub Actions on Ubuntu; 3/3 tests passed |
 
-The `pnpm test:ui` command runs the Microsoft Edge project locally.
+The `pnpm test:ui` command runs the Microsoft Edge project locally with one worker, as explicitly configured in `package.json`.
 
 On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. Microsoft Edge is used for local UI execution without disabling Windows security protections.
 
@@ -216,7 +216,7 @@ The first successful complete CI run occurred on December 16, 2026.
 
 There are 44 unique test cases: 41 API tests and 3 UI scenarios. Each UI scenario executes in three CI browser engines, producing 9 UI executions.
 
-[View the successful GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926).
+[View the first successful GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926). The latest successful verification is [CI run 49821016915](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49821016915).
 
 ### Monitoring CI Runs
 

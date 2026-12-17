@@ -9,7 +9,7 @@ An independent QA automation portfolio project using Saleor Platform and Saleor 
 - Develop reusable API and UI automation.
 - Validate GraphQL behavior and e-commerce workflows.
 - Apply positive, negative, boundary, and integration testing.
-- Expand into database testing, CI/CD, and AI-assisted QA.
+- Expand into database testing, integrated API/UI/database workflows, and AI-assisted QA.
 
 ## Application Under Test
 
@@ -182,9 +182,9 @@ The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, 
 | Total test executions | **50 passed** |
 | TypeScript typecheck | Passed |
 
-The three UI scenarios are executed in each of the three CI browser engines, giving nine UI executions. Together with 41 API tests, this produces 50 test executions per successful CI run.
+The three UI scenarios are executed in each of the three CI browser engines, giving nine UI executions. Together with 41 API tests, this produces 50 test executions per successful CI run. These represent 44 unique test cases: 41 API tests and 3 UI scenarios.
 
-The first fully successful pipeline completed on December 16, 2026: [View GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926).
+The first fully successful pipeline completed on December 16, 2026: [View GitHub Actions run](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49810079926). The latest successful verification, including the product price-range assertion and UI worker configuration, is [CI run 49821016915](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49821016915).
 
 Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
 

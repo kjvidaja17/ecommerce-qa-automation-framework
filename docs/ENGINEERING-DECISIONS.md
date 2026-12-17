@@ -36,6 +36,8 @@ The project aims to demonstrate reusable API automation, UI testing, GraphQL val
 | QA framework package manager | pnpm 11.29.1 |
 | Storefront package manager | pnpm 10.28.1 |
 | Local operating system | Windows 11 |
+| Docker Engine | 29.10.1 |
+| Docker Compose | 5.8.1 |
 | Local UI browser | Microsoft Edge |
 | CI operating system | Ubuntu GitHub-hosted runner |
 | CI browser engines | Chromium, Firefox, WebKit |
@@ -362,7 +364,7 @@ The failure was consistent across all three browser engines, indicating a shared
 
 The exact `$20.00` locator was replaced with a currency-format assertion:
 
-`page.locator('main').getByText(/^\$\d+\.\d{2}$/).first()`
+`page.locator('main').getByText(/^\$\d+\.\d{2}(?:\s*-\s*\$\d+\.\d{2})?$/).first()`
 
 The test still verifies that a formatted price is visible without assuming a specific promotional price.
 
@@ -397,6 +399,23 @@ WebKit on Linux provides browser-engine coverage. It does not establish compatib
 
 Browser-engine coverage and operating-system/browser-product compatibility are different validation dimensions.
 
+### 4.4 UI worker configuration and local stability
+
+The local Edge UI test command explicitly sets one worker:
+
+`pnpm test:ui` runs `playwright test --project=ui --workers=1`.
+
+This setting was introduced after the local UI suite experienced prolonged execution with its default worker configuration. With one worker, all three UI tests completed successfully in approximately 13 seconds.
+
+This is a practical stability configuration. The earlier stalls were not conclusively attributed to a specific root cause.
+
+The Playwright configuration also sets `workers: 1` whenever the `CI` environment variable is enabled. This applies to both API and UI test execution in GitHub Actions.
+
+The additional local Chromium, Firefox, and WebKit scripts do not explicitly set a worker count.
+
+**Lesson**
+
+Worker configuration should be documented at the command and environment level. A local script override and a CI-wide configuration are separate mechanisms.
 ## 5. CI Implementation and Troubleshooting History
 
 ### 5.1 CI workflow design
@@ -496,6 +515,32 @@ The Microsoft Edge UI project is additionally available for local Windows testin
 
 The pipeline now demonstrates an integrated, reproducible e-commerce QA environment that initializes the application, validates its API, starts the storefront, and runs cross-browser UI regression tests.
 
+### 5.5 Latest successful regression verification
+
+**Commit:** `067a1d5`
+
+**CI run:** [49821016915](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/49821016915)
+
+Following the first successful pipeline, UI-003 was updated to support both a single displayed product price and a price range. The earlier assertion accepted only a single currency amount.
+
+The `pnpm test:ui` script was also configured to use one worker for more predictable local execution.
+
+The updated commit completed the GitHub Actions workflow successfully.
+
+| Validation | Result |
+|---|---:|
+| API test executions | 41 passed |
+| Chromium UI executions | 3 passed |
+| Firefox UI executions | 3 passed |
+| WebKit UI executions | 3 passed |
+| Total test executions | **50 passed** |
+| TypeScript typecheck | Passed |
+
+The portfolio still contains 44 unique test cases: 41 API tests and 3 UI scenarios. No new unique test cases were added by this correction.
+
+**Achievement**
+
+The latest changes were verified by the complete CI regression pipeline, preserving the existing API coverage and cross-browser UI coverage while making the product-price assertion more tolerant of valid storefront price presentation.
 ## 6. Current Technical Decisions
 
 The following decisions currently guide the project:
