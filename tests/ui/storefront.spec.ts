@@ -64,3 +64,107 @@ test('UI-003 - navigates from featured product to product details', async ({
     page.locator('main').getByText(/^\$\d+\.\d{2}(?:\s*-\s*\$\d+\.\d{2})?$/).first(),
   ).toBeVisible();
 });
+
+test('UI-004 - displays products in the featured collection', async ({
+  page,
+}) => {
+  const response = await page.goto(
+    '/en/default-channel/collections/featured-products',
+  );
+
+  expect(response).not.toBeNull();
+  expect(response?.status()).toBe(200);
+
+  for (const productPath of [
+    '/en/default-channel/products/ascii-tee',
+    '/en/default-channel/products/mighty-mug',
+    '/en/default-channel/products/cubes-fountain-tee',
+  ]) {
+    await expect(
+      page.locator(`a[href="${productPath}"]`).first(),
+    ).toBeVisible();
+  }
+});
+
+test('UI-005 - displays products on the product listing page', async ({
+  page,
+}) => {
+  const response = await page.goto('/en/default-channel/products');
+
+  expect(response).not.toBeNull();
+  expect(response?.status()).toBe(200);
+
+  const productPaths = [
+    'apple-juice',
+    'ascii-tee',
+    'balance-trail-720',
+    'banana-juice',
+    'battle-tested-at-brands-like-lush',
+    'bean-juice',
+    'blue-plimsolls',
+    'blue-polygon-shirt',
+    'carrot-juice',
+    'cubes-fountain-tee',
+    'dark-polygon-tee',
+    'darko-polo',
+  ];
+
+  for (const slug of productPaths) {
+    await expect(
+      page.locator(`a[href="/en/default-channel/products/${slug}"]`).first(),
+    ).toBeVisible();
+  }
+});
+
+test('UI-006 - validates multiple product detail pages', async ({ page }) => {
+  const products = [
+    { slug: 'mighty-mug', name: 'Mighty Mug' },
+    { slug: 'cubes-fountain-tee', name: 'Cubes Fountain Tee' },
+  ];
+
+  for (const product of products) {
+    const response = await page.goto(
+      `/en/default-channel/products/${product.slug}`,
+    );
+
+    expect(response?.status()).toBe(200);
+
+    await expect(page).toHaveTitle(`${product.name} | Saleor Store`);
+
+    await expect(
+      page.getByRole('heading', {
+        name: product.name,
+        level: 1,
+      }),
+    ).toBeVisible();
+
+    await expect(
+      page.locator('main').getByText(/^\$\d+\.\d{2}(?:\s*-\s*\$\d+\.\d{2})?$/).first(),
+    ).toBeVisible();
+  }
+});
+
+test('UI-007 - adds a product to the cart and updates its quantity', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/mighty-mug');
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  const cartButton = page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  });
+
+  await expect(cartButton).toBeVisible();
+  await cartButton.click();
+
+  await expect(page.getByText('(1 item)', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Increase quantity' }).click();
+
+  await expect(page.getByText('(2 items)', { exact: true })).toBeVisible();
+
+  await expect(
+    page.getByRole('listitem').getByText('$14.38', { exact: true }),
+  ).toBeVisible();
+});

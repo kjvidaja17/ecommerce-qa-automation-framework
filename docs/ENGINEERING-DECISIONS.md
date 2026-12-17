@@ -149,6 +149,25 @@ The CI workflow currently executes the three managed browser engines, resulting 
 
 **Engineering lesson:** Browser configuration and browser execution are separate concerns. A project can be configured even when its browser binary is unavailable in a particular environment.
 
+### 1.8 Expanded storefront UI and cart workflow
+
+The UI suite was expanded from three to seven unique scenarios.
+
+The additional coverage validates:
+
+- Product links in the featured collection.
+- Product links on the catalog listing page.
+- Multiple product detail pages.
+- Adding a product to the cart and increasing its quantity.
+
+These scenarios extend coverage beyond initial storefront navigation into catalog discovery and a meaningful shopping interaction.
+
+The local Microsoft Edge suite passed all seven UI tests. The updated scenarios have not yet been verified by the GitHub Actions cross-browser workflow.
+
+**Engineering lesson:**
+
+UI coverage should target meaningful user journeys and distinct application risks rather than increase test counts without a clear purpose.
+
 ## 2. Environment and Compatibility Observations
 
 ### 2.1 Windows Smart App Control and Playwright-managed Chromium
@@ -416,6 +435,33 @@ The additional local Chromium, Firefox, and WebKit scripts do not explicitly set
 **Lesson**
 
 Worker configuration should be documented at the command and environment level. A local script override and a CI-wide configuration are separate mechanisms.
+### 4.5 Cart addition and quantity update
+
+**Scenario**
+
+UI-007 exercises a core cart interaction using the Mighty Mug product.
+
+The test:
+
+1. Opens the product detail page.
+2. Adds the product to the cart.
+3. Opens the cart drawer.
+4. Verifies the initial item count.
+5. Increases the quantity.
+6. Verifies the updated item count and subtotal.
+
+The test validates a meaningful state change rather than only checking that the cart interface is visible.
+
+**Outcome**
+
+UI-007 passed in the local Microsoft Edge environment after the cart subtotal assertion was scoped to the relevant list item to avoid a strict-mode violation caused by multiple matching price elements.
+
+The cart workflow is locally verified. Cross-browser CI verification remains pending.
+
+**Lesson**
+
+Interactive UI tests should account for asynchronous state updates and scope locators to the relevant component when the same displayed value appears in multiple locations.
+
 ## 5. CI Implementation and Troubleshooting History
 
 ### 5.1 CI workflow design
@@ -536,11 +582,27 @@ The updated commit completed the GitHub Actions workflow successfully.
 | Total test executions | **50 passed** |
 | TypeScript typecheck | Passed |
 
-The portfolio still contains 44 unique test cases: 41 API tests and 3 UI scenarios. No new unique test cases were added by this correction.
+At the time of this historical correction, the portfolio contained 44 unique test cases: 41 API tests and 3 UI scenarios. The subsequent expansion to seven UI scenarios is documented in Section 5.6.
 
 **Achievement**
 
 The latest changes were verified by the complete CI regression pipeline, preserving the existing API coverage and cross-browser UI coverage while making the product-price assertion more tolerant of valid storefront price presentation.
+### 5.6 Expanded local regression milestone
+
+The local regression suite has since expanded beyond the coverage recorded in CI run `49821016915`.
+
+| Validation | Current local result |
+|---|---:|
+| API test cases | 41 |
+| UI test cases | 7 |
+| Unique test cases | 48 |
+| Microsoft Edge UI executions | 7 passed |
+| TypeScript typecheck | Passed |
+
+The previous successful CI run verified 41 API tests and three UI scenarios across three browser engines: 50 executions and 44 unique test cases.
+
+With seven UI scenarios selected across the three CI browser engines, the expected updated CI total is 62 executions: 41 API executions and 21 UI executions. This remains an expected result until the updated workflow completes successfully.
+
 ## 6. Current Technical Decisions
 
 The following decisions currently guide the project:
@@ -566,9 +628,9 @@ The following capabilities are not yet implemented or fully validated:
 - Automated PostgreSQL database testing and data validation.
 - Dedicated Windows GitHub Actions execution.
 - Native macOS Safari compatibility testing.
-- Expanded storefront UI workflows.
 - Product variant and attribute coverage beyond current scenarios.
-- Cart and checkout automation.
+- Product variant and attribute coverage beyond current scenarios.
+- Checkout workflow automation.
 - Expanded customer and order API coverage.
 - Python utilities and supporting test scripts.
 - Integrated API, UI, and database end-to-end validation.
@@ -580,7 +642,7 @@ The existing CI pipeline executes on Ubuntu only. It should not be described as 
 
 Planned improvements include:
 
-1. Expand storefront UI coverage with product listing, product details, variant selection, cart, and checkout scenarios.
+1. Extend UI coverage with product variant validation and checkout scenarios where they address distinct risks.
 2. Add database assertions and PostgreSQL test automation.
 3. Introduce Python utilities where they provide measurable value.
 4. Add integrated API, UI, and database validation workflows.

@@ -56,15 +56,19 @@ Test files:
 - `tests/api/products.spec.ts`
 - `tests/api/graphql-validation.spec.ts`
 
-### Storefront UI Automation — 3 Unique Test Cases
+### Storefront UI Automation — 7 Unique Test Cases
 
-The same three UI scenarios are configured to execute across four browser projects.
-
-- UI-001: Homepage loading.
+- UI-001: Storefront homepage loading.
 - UI-002: Featured product visibility.
-- UI-003: Product detail navigation.
+- UI-003: Featured product navigation to details.
+- UI-004: Featured collection product links.
+- UI-005: Product listing page.
+- UI-006: Multiple product detail page validation.
+- UI-007: Cart addition and quantity update.
 
 Test file: `tests/ui/storefront.spec.ts`
+
+Coverage includes storefront navigation, catalog discovery, product details, and a core cart interaction.
 
 ## Project Structure
 
@@ -148,17 +152,16 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 
 | Browser Project | Configuration | Verified Execution |
 |---|---|---|
-| Microsoft Edge (`ui`) | Configured | Local Windows execution; 3/3 tests passed |
-| Playwright Chromium (`ui-chromium`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
-| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
-| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 3/3 tests passed |
+| Microsoft Edge (`ui`) | Configured | Local Windows execution; 7/7 tests passed |
+| Playwright Chromium (`ui-chromium`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
 
-The CI workflow runs the Chromium, Firefox, and WebKit projects. The three unique UI scenarios therefore produce nine UI test executions per successful CI run.
+The latest local UI suite contains seven unique scenarios. The latest successful CI run predates UI-004 through UI-007, so execution of all seven scenarios in Chromium, Firefox, and WebKit remains pending the next CI run.
 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Windows Smart App Control blocks the Playwright-managed Chromium executable on this machine, so Edge is used for local UI testing.
 
 WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser on macOS. Windows CI and native macOS Safari validation remain future work.
-
 ## Continuous Integration
 
 GitHub Actions runs the Saleor QA workflow defined in `.github/workflows/saleor-qa.yml`.
@@ -197,11 +200,13 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Local Saleor application environment.
 - Reusable GraphQL API request helper.
 - 41 automated API tests.
-- Three unique automated storefront UI test cases.
+- Seven unique automated storefront UI test cases.
+- Product homepage, collection, listing, and detail page validation.
+- Cart addition and quantity update workflow.
 - Separate API and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
-- CI-verified Chromium, Firefox, and WebKit UI execution on Ubuntu.
+- CI-verified Chromium, Firefox, and WebKit execution for the previous three UI scenarios.
 - GitHub Actions CI workflow with pinned Saleor revisions.
 - Automated database migration and Saleor test-data initialization in CI.
 - TypeScript validation.
@@ -209,17 +214,15 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 
 ### Planned Development
 
-- Expanded storefront UI automation.
-- Windows Edge CI compatibility testing.
-- Native macOS Safari compatibility validation.
-- More extensive product variant and attribute testing.
-- Cart and checkout workflow testing.
+- Product variant and attribute testing.
+- Checkout workflow automation.
 - Customer and order API coverage.
 - Automated PostgreSQL database testing and data validation.
 - Python utilities and supporting test scripts.
 - Integrated API, UI, and database end-to-end testing.
+- Windows Edge CI compatibility testing.
+- Native macOS Safari compatibility validation.
 - AI-assisted test design, analysis, and QA workflows.
-
 ## Engineering Documentation
 
 - [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) — application setup, configuration, and test execution.

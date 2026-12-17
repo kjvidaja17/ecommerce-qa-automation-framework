@@ -132,19 +132,27 @@ Playwright writes test results to `test-results` and the HTML report to `playwri
 
 The API suite currently contains 41 tests covering:
 
-- Shop queries
-- Product queries and product details
-- Product pagination and cursor boundaries
-- Product search, filtering, and sorting
-- GraphQL validation and invalid request scenarios
+- Shop queries.
+- Product queries and product details.
+- Product pagination and cursor boundaries.
+- Product search, filtering, and sorting.
+- GraphQL validation and invalid request scenarios.
 
 ### UI
 
-The UI suite contains 3 unique test cases. With all four UI projects and their browser binaries available, the configuration represents 12 project/test executions. The current GitHub Actions workflow selects Chromium, Firefox, and WebKit, producing 9 UI executions per CI run. Local Windows execution currently uses Microsoft Edge.
+The UI suite contains seven unique test cases:
 
-- Storefront homepage loading
-- Featured product display
-- Navigation from a featured product to its product details
+| ID | Scenario |
+|---|---|
+| UI-001 | Storefront homepage loading |
+| UI-002 | Featured product visibility |
+| UI-003 | Featured product navigation to details |
+| UI-004 | Featured collection product links |
+| UI-005 | Product listing page |
+| UI-006 | Multiple product detail pages |
+| UI-007 | Add a product to the cart and update its quantity |
+
+Test file: `tests/ui/storefront.spec.ts`.
 
 ### Browser Support
 
@@ -152,19 +160,18 @@ The Playwright configuration defines four UI projects:
 
 | Project | Browser / Engine | Verified Execution |
 |---|---|---|
-| `ui` | Microsoft Edge (`msedge`) | Local Windows; 3/3 tests passed |
-| `ui-chromium` | Playwright-managed Chromium | GitHub Actions on Ubuntu; 3/3 tests passed |
-| `ui-firefox` | Firefox | GitHub Actions on Ubuntu; 3/3 tests passed |
-| `ui-webkit` | WebKit | GitHub Actions on Ubuntu; 3/3 tests passed |
+| `ui` | Microsoft Edge (`msedge`) | Local Windows; 7/7 tests passed |
+| `ui-chromium` | Playwright-managed Chromium | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| `ui-firefox` | Firefox | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| `ui-webkit` | WebKit | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+
+The latest local suite has seven UI scenarios. The previous successful CI run executed only the original three scenarios. Cross-browser execution of all seven scenarios is pending the next CI run.
 
 The `pnpm test:ui` command runs the Microsoft Edge project locally with one worker, as explicitly configured in `package.json`.
 
 On this Windows environment, Smart App Control blocks the Playwright-managed Chromium executable. Microsoft Edge is used for local UI execution without disabling Windows security protections.
 
-The Chromium, Firefox, and WebKit browser binaries have been installed and successfully executed in GitHub Actions on Ubuntu.
-
-WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser on macOS. Native macOS Safari validation and Windows CI execution have not yet been implemented.
-
+WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser running on macOS. Native macOS Safari validation and Windows CI execution have not yet been implemented.
 ## GitHub Actions CI
 
 The workflow is defined in `.github/workflows/saleor-qa.yml`.
@@ -279,29 +286,29 @@ The automated API and UI test suites have also been executed successfully, and T
 
 ## Current Status
 
-The local Saleor application environment is established and manually verified. The GitHub Actions CI pipeline has also completed a full successful run.
+The local Saleor application environment is established and manually verified. The GitHub Actions CI pipeline has completed a successful run for the previous test suite.
 
-The QA automation framework currently includes:
+The current local QA automation framework includes:
 
 - 41 automated API tests.
-- 3 unique storefront UI test cases.
-- 9 successful CI UI executions across Chromium, Firefox, and WebKit.
+- Seven unique storefront UI test cases.
+- Cart addition and quantity update coverage.
 - Local Microsoft Edge UI execution.
 - TypeScript type checking.
 - GitHub Actions CI with Saleor initialization, database seeding, and Playwright artifact upload.
 
+The latest successful CI run predates the four additional UI scenarios. The next CI run is expected to execute 41 API tests and 21 UI tests across Chromium, Firefox, and WebKit: 62 executions representing 48 unique test cases.
+
 ### Remaining Milestones
 
-- Expanded storefront UI automation.
 - Product variant and attribute testing.
-- Cart and checkout workflows.
+- Checkout workflow automation.
 - Expanded customer and order API coverage.
 - PostgreSQL database testing and data validation.
 - Windows Edge CI and native macOS Safari validation.
 - Python utilities and supporting scripts.
 - Integrated API, UI, and database end-to-end testing.
 - AI-assisted test design and QA workflows.
-
 ## Related Documentation
 
 - [Engineering Decisions, Observations & Lessons Learned](ENGINEERING-DECISIONS.md)
