@@ -188,12 +188,16 @@ jobs:
         with:
           version: 11.29.1
           run_install: false
+      - name: Determine QA pnpm store path
+        id: qa-pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path)" >> "$GITHUB_OUTPUT"
 
       - name: Restore QA pnpm store
         id: qa-cache-restore
         uses: actions/cache/restore@v5
         with:
-          path: ~/.local/share/pnpm/store/v11
+          path: ${{ steps.qa-pnpm-store.outputs.path }}
           key: qa-pnpm-v11-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             qa-pnpm-v11-${{ runner.os }}-
@@ -204,7 +208,7 @@ jobs:
       - name: Save QA pnpm store
         uses: actions/cache/save@v5
         with:
-          path: ~/.local/share/pnpm/store/v11
+          path: ${{ steps.qa-pnpm-store.outputs.path }}
           key: ${{ steps.qa-cache-restore.outputs.cache-primary-key }}
 
       - name: Install Playwright browsers
