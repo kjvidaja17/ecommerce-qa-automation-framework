@@ -529,6 +529,8 @@ The following table records the actual CI troubleshooting progression.
 | `49807499371` / `dbee41d` | UI-003 expected a fixed `$20.00` price, while Saleor rendered `$12.00` due to a promotion | Changed the assertion to verify formatted currency rather than a fixed amount |
 | `49810079926` / `3f3d8f3` | All environment and test stages completed successfully | First fully successful CI run |
 
+| `50811497803` / `438dccf` | UI-007 cart drawer did not appear across Chromium, Firefox, and WebKit. Storefront logs exposed a blocked cross-origin Next.js HMR request from `127.0.0.1` | Added `ALLOWED_DEV_ORIGINS: 127.0.0.1` to the CI storefront startup environment. The configuration change is committed; fresh CI verification is pending. Root cause remains unconfirmed. |
+
 ### 5.4 First successful CI milestone
 
 **Date:** December 16, 2026
