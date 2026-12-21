@@ -641,7 +641,25 @@ Verified results:
 - No migrations were skipped, removed, or modified.
 - Existing API and three-engine browser coverage was preserved.
 
-**Next action:** Investigate opportunities to reduce database migration execution time without compromising reproducible database initialization or test coverage. Validate any proposed optimization against the 5m38s successful baseline.
+#### Per-Migration Timing Instrumentation
+
+A follow-up diagnostic has been prepared to identify which individual Django migrations contribute most to the database initialization time.
+
+**Instrumentation approach:**
+
+- Wrap Django's `MigrationExecutor.apply_migration()` method to record individual migration execution durations.
+- Include the Django app label, migration name, and elapsed time in CI logs.
+- Initialize Django before importing the migration executor.
+- Continue invoking the standard `migrate --noinput` management command.
+- Preserve migration execution and failure propagation.
+
+**Validation status:** Implementation is prepared locally but has not yet been committed or verified in GitHub Actions.
+
+**Expected outcome:** Identify the most time-consuming migrations and establish whether targeted performance improvements are possible without skipping migrations or compromising reproducible database initialization.
+
+Individual migration timings and optimization results must only be documented after successful CI validation.
+
+**Next action:** Commit and validate the per-migration timing instrumentation in GitHub Actions. Analyze the measured migration durations, then evaluate targeted optimizations against the 5m38s successful baseline without compromising reproducible database initialization or test coverage.
 
 ## 6. Current Technical Decisions
 
