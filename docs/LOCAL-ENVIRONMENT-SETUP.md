@@ -161,11 +161,11 @@ The Playwright configuration defines four UI projects:
 | Project | Browser / Engine | Verified Execution |
 |---|---|---|
 | `ui` | Microsoft Edge (`msedge`) | Local Windows; 7/7 tests passed |
-| `ui-chromium` | Playwright-managed Chromium | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
-| `ui-firefox` | Firefox | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
-| `ui-webkit` | WebKit | GitHub Actions on Ubuntu; previous 3/3 scenarios passed |
+| `ui-chromium` | Playwright-managed Chromium | Local Windows; 7/7 tests passed; CI Ubuntu; 7/7 passed |
+| `ui-firefox` | Firefox | GitHub Actions on Ubuntu; 7/7 passed |
+| `ui-webkit` | WebKit | GitHub Actions on Ubuntu; 7/7 passed |
 
-The latest local suite has seven UI scenarios. The previous successful CI run executed only the original three scenarios. Cross-browser execution of all seven scenarios is pending the next CI run.
+CI run `50828211614` successfully executed all seven UI scenarios in Chromium, Firefox, and WebKit (21/21 executions). The API tests and TypeScript typecheck also passed.
 
 The `pnpm test:ui` command runs the Microsoft Edge project locally with one worker, as explicitly configured in `package.json`.
 

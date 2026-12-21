@@ -153,11 +153,11 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 | Browser Project | Configuration | Verified Execution |
 |---|---|---|
 | Microsoft Edge (`ui`) | Configured | Local Windows execution; 7/7 tests passed |
-| Playwright Chromium (`ui-chromium`) | Configured | Local Windows execution; 7/7 tests passed |
-| Firefox (`ui-firefox`) | Configured | Local Windows execution; 7/7 tests passed |
-| WebKit (`ui-webkit`) | Configured | Local Windows execution; 7/7 tests passed |
+| Playwright Chromium (`ui-chromium`) | Configured | Local Windows execution; 7/7 passed; CI Ubuntu; 7/7 passed |
+| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 7/7 passed |
+| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 7/7 passed |
 
-The latest local cross-browser regression completed successfully on Windows: all seven UI scenarios passed in Chromium, Firefox, and WebKit (21/21 executions). CI coverage remains at the previously verified three UI scenarios per browser until the next CI run.
+CI run `50828211614` passed all seven UI scenarios across Chromium, Firefox, and WebKit (21/21 executions). API tests and TypeScript typecheck also passed. Local Firefox and WebKit execution are not claimed as verified on this Windows environment.
 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Windows Smart App Control blocks the Playwright-managed Chromium executable on this machine, so Edge is used for local UI testing.
 

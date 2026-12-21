@@ -454,9 +454,11 @@ The test validates a meaningful state change rather than only checking that the 
 
 **Outcome**
 
-UI-007 passed in the local Microsoft Edge environment after the cart subtotal assertion was scoped to the relevant list item to avoid a strict-mode violation caused by multiple matching price elements.
+UI-007 passed locally in Chromium as part of the seven-test UI suite (7/7 in 37.2 seconds).
 
-The cart workflow is locally verified. Cross-browser CI verification remains pending.
+The initial hardcoded price assertion was replaced with a price-independent quantity check. The test scopes the locator to the Mighty Mug cart item, selects the current discounted price, and verifies that the line-item total doubles when quantity increases.
+
+CI run `50828211614` subsequently passed API tests, TypeScript typecheck, and all seven UI scenarios in Chromium, Firefox, and WebKit (21/21 UI executions). The complete workflow finished in 5m38s.
 
 **Lesson**
 
@@ -528,8 +530,8 @@ The following table records the actual CI troubleshooting progression.
 | `49806103457` / `cdcbb1b` | Storefront startup could not locate pnpm | Used npx to expose pnpm to the startup process and its lifecycle scripts |
 | `49807499371` / `dbee41d` | UI-003 expected a fixed `$20.00` price, while Saleor rendered `$12.00` due to a promotion | Changed the assertion to verify formatted currency rather than a fixed amount |
 | `49810079926` / `3f3d8f3` | All environment and test stages completed successfully | First fully successful CI run |
-
-| `50811497803` / `438dccf` | UI-007 cart drawer did not appear across Chromium, Firefox, and WebKit. Storefront logs exposed a blocked cross-origin Next.js HMR request from `127.0.0.1` | Added `ALLOWED_DEV_ORIGINS: 127.0.0.1` to the CI storefront startup environment. The configuration change is committed; fresh CI verification is pending. Root cause remains unconfirmed. |
+| `50811497803` / `438dccf` | UI-007 cart drawer did not appear across Chromium, Firefox, and WebKit. Storefront logs exposed a blocked cross-origin Next.js HMR request from `127.0.0.1` | Added `ALLOWED_DEV_ORIGINS: 127.0.0.1` to the CI storefront startup environment. The configuration was included in successful CI run `50828211614`; the original drawer failure causal root cause remains unconfirmed. |
+| `50820009209` / `a87340d` | UI-007 used a hardcoded cart price that no longer matched the discounted catalog price | Replaced the fixed price with a dynamically captured current price and verified that the line-item total doubles when quantity increases. Verified successfully in CI run `50828211614` across all three browser engines. |
 
 ### 5.4 First successful CI milestone
 
