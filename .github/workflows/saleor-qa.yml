@@ -72,6 +72,40 @@ jobs:
           EOF
           fi
 
+      - name: Patch Storefront cart context setter
+        working-directory: .ci/saleor-storefront
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("src/ui/components/cart/cart-context.tsx")
+          content = path.read_text()
+          pattern = r"(?m)^([ \t]*)setDrawerReady,[ \t]*$"
+          matches = list(re.finditer(pattern, content))
+
+          if len(matches) != 1:
+              raise SystemExit(
+                  f"Expected exactly one setDrawerReady entry; found {len(matches)}"
+              )
+
+          match = matches[0]
+          following = content[match.end():]
+
+          if re.match(r"\s*setCartOpen,", following):
+              print("setCartOpen already present.")
+          else:
+              content = (
+                  content[:match.end()]
+                  + "\n"
+                  + match.group(1)
+                  + "setCartOpen,"
+                  + content[match.end():]
+              )
+              path.write_text(content)
+              print("Added setCartOpen to Storefront CartProvider.")
+          PY
       - name: Restore Storefront pnpm store
         id: storefront-cache-restore
         uses: actions/cache/restore@v5
