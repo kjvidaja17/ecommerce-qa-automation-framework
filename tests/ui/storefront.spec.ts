@@ -156,16 +156,29 @@ test('UI-007 - adds a product to the cart and updates its quantity', async ({
   });
 
   await expect(cartButton).toBeVisible();
+
   await cartButton.click();
   await expect(page.getByRole('dialog')).toBeVisible();
 
   await expect(page.getByText('(1 item)', { exact: true })).toBeVisible();
 
+  const cartItem = page.getByRole('listitem').filter({
+    has: page.getByRole('link', { name: 'Mighty Mug' }),
+  });
+  const priceLocator = cartItem.getByText(/^\$\d+\.\d{2}$/).first();
+
+  await expect(priceLocator).toBeVisible();
+
+  const initialPriceText = await priceLocator.textContent();
+  const initialPrice = Number(initialPriceText?.replace("$", ""));
+
+  expect(initialPrice).toBeGreaterThan(0);
+
   await page.getByRole('button', { name: 'Increase quantity' }).click();
 
   await expect(page.getByText('(2 items)', { exact: true })).toBeVisible();
 
-  await expect(
-    page.getByRole('listitem').getByText('$14.38', { exact: true }),
-  ).toBeVisible();
+  await expect(priceLocator).toHaveText(
+    `$${(initialPrice * 2).toFixed(2)}`,
+  );
 });
