@@ -609,7 +609,39 @@ The local regression suite has since expanded beyond the coverage recorded in CI
 
 The local Windows cross-browser regression now verifies all seven UI scenarios across Chromium, Firefox, and WebKit: 21/21 executions passed. Microsoft Edge also retains its separate 7/7 local verification.
 
-The previous successful CI run verified 41 API tests and three UI scenarios across three browser engines: 50 executions and 44 unique test cases. The updated 62-execution CI result remains pending.
+The diagnostic CI run verified 41 API tests and seven UI scenarios across three browser engines: 62 executions and 48 unique test cases.
+
+### 5.4 CI Migration Performance Investigation
+
+**Investigation commit:** `a2a7de2`
+**Diagnostic CI run:** `50832827288`
+**Result:** Successful
+
+The CI workflow was instrumented to measure Django database migration execution separately from Docker Compose container startup.
+
+Verified results:
+
+| Measurement | Result |
+|---|---:|
+| Previous successful CI baseline | 5m38s |
+| Diagnostic CI run | 5m39s |
+| Previous migration step duration | 2m25s |
+| Django migration execution | 125 seconds |
+| API tests | Passed |
+| Chromium UI tests | Passed |
+| Firefox UI tests | Passed |
+| WebKit UI tests | Passed |
+
+**Engineering findings:**
+
+- Django migration execution accounts for most of the time spent in the migration step.
+- The diagnostic confirms that migration execution itself takes approximately 125 seconds in the observed CI environment.
+- Total CI runtime remained effectively unchanged compared with the previous successful baseline.
+- The diagnostic instrumentation is not a performance optimization.
+- No migrations were skipped, removed, or modified.
+- Existing API and three-engine browser coverage was preserved.
+
+**Next action:** Investigate opportunities to reduce database migration execution time without compromising reproducible database initialization or test coverage. Validate any proposed optimization against the 5m38s successful baseline.
 
 ## 6. Current Technical Decisions
 
