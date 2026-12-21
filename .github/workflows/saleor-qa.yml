@@ -122,13 +122,47 @@ jobs:
         run: |
           docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api sh -c '
             start_time=$(date +%s)
-            python3 manage.py migrate --noinput
+
+            python3 - <<PY
+          import os
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "saleor.settings")
+
+          import django
+          django.setup()
+
+          import time
+          from django.db.migrations.executor import MigrationExecutor
+
+          original_apply_migration = MigrationExecutor.apply_migration
+
+          def timed_apply_migration(self, state, migration, *args, **kwargs):
+              start = time.perf_counter()
+              try:
+                  return original_apply_migration(
+                      self, state, migration, *args, **kwargs
+                  )
+              finally:
+                  elapsed = time.perf_counter() - start
+                  print(
+                      f"Migration timing: {migration.app_label}.{migration.name}: "
+                      f"{elapsed:.2f}s",
+                      flush=True,
+                  )
+
+          MigrationExecutor.apply_migration = timed_apply_migration
+
+          from django.core.management import execute_from_command_line
+
+          execute_from_command_line(
+              ["manage.py", "migrate", "--noinput"]
+          )
+          PY
+
             result=$?
             end_time=$(date +%s)
             echo "Django migration duration: $((end_time - start_time)) seconds"
             exit $result
           '
-
       - name: Seed Saleor test data
         run: |
           docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py populatedb --createsuperuser
