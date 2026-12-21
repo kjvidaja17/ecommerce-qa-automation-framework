@@ -120,7 +120,14 @@ jobs:
 
       - name: Apply Saleor database migrations
         run: |
-          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py migrate --noinput
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api sh -c '
+            start_time=$(date +%s)
+            python3 manage.py migrate --noinput
+            result=$?
+            end_time=$(date +%s)
+            echo "Django migration duration: $((end_time - start_time)) seconds"
+            exit $result
+          '
 
       - name: Seed Saleor test data
         run: |
