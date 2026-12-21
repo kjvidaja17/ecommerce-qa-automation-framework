@@ -158,6 +158,7 @@ jobs:
           NEXT_PUBLIC_STOREFRONT_URL: http://127.0.0.1:3000
           NEXT_PUBLIC_DEFAULT_CHANNEL: default-channel
           CONTENT_PROVIDER: saleor
+          ALLOWED_DEV_ORIGINS: 127.0.0.1
         shell: bash
         run: |
           nohup npx --yes --package=pnpm@10.28.1 pnpm dev > "$RUNNER_TEMP/saleor-storefront.log" 2>&1 < /dev/null &
