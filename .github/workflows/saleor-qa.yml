@@ -123,8 +123,6 @@ jobs:
           docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api sh -c '
             start_time=$(date +%s)
 
-            export PGOPTIONS="-c synchronous_commit=off"
-
             python3 - <<PY
           import os
           os.environ.setdefault("DJANGO_SETTINGS_MODULE", "saleor.settings")
