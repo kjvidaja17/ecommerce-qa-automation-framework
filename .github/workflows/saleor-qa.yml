@@ -165,7 +165,7 @@ jobs:
           '
       - name: Seed Saleor test data
         run: |
-          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py populatedb --createsuperuser
+          docker compose -p saleor-ci -f .ci/saleor-platform/docker-compose.yml run --rm -T api python3 manage.py populatedb --createsuperuser --withoutimages
 
       - name: Start Saleor API
         run: |
