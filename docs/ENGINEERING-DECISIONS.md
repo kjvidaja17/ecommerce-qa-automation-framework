@@ -726,3 +726,27 @@ Only verified findings should be presented as resolved.
 Failed experiments may be documented when they provide a useful engineering lesson, but should be clearly distinguished from the final implementation.
 
 The goal is to keep this document useful for technical reviewers, future contributors, and project maintenance, not to reproduce every development conversation.
+
+### 9.1 Playwright Browser Caching (December 23, 2026)
+
+**Decision:** Cache Playwright browser binaries in GitHub Actions using `actions/cache@v5`.
+
+**Implementation:**
+- Cache path: `~/.cache/ms-playwright`
+- Cache key: operating system and `pnpm-lock.yaml` hash.
+- Retain installation of Chromium, Firefox, and WebKit.
+- Retain `playwright install --with-deps` to preserve system dependency setup.
+
+**Verification:**
+
+| CI run | Cache result | Workflow duration |
+|---|---|---:|
+| 50828211614 | No browser cache | 5m38s |
+| 51271905320 | Cache populated | 5m25s |
+| 51273079087 | Cache restored successfully | 4m56s |
+
+The confirmed cache-hit run completed 42 seconds faster than the original baseline (approximately 12.4%).
+
+All API tests and Chromium, Firefox, and WebKit UI tests passed.
+
+**Conclusion:** Browser caching is retained as a validated CI optimization. The measured improvement is an overall workflow comparison, not an isolated measurement of browser installation time.
