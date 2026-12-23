@@ -750,3 +750,31 @@ The confirmed cache-hit run completed 42 seconds faster than the original baseli
 All API tests and Chromium, Firefox, and WebKit UI tests passed.
 
 **Conclusion:** Browser caching is retained as a validated CI optimization. The measured improvement is an overall workflow comparison, not an isolated measurement of browser installation time.
+
+
+### 9.2 PostgreSQL synchronous_commit Experiment (December 23, 2026)
+
+**Objective:** Determine whether disabling synchronous commit for the disposable CI migration process reduces Saleor migration execution time.
+
+**Experiment:**
+- Set `PGOPTIONS="-c synchronous_commit=off"` only in the migration container shell.
+- Did not modify Saleor migration files or database-wide configuration.
+- Retained all migrations and regression tests.
+
+**Results:**
+| Measurement | Duration |
+|---|---:|
+| Previous migration baseline | 152 seconds |
+| Experiment run (51276042067) | 167 seconds |
+| Difference | +15 seconds |
+
+**Decision:** Revert the experiment. The measured migration duration increased by 15 seconds, providing no performance benefit.
+
+**Revert:**
+- Experiment commit: `beae469`
+- Revert commit: `5003fc4`
+- Post-revert CI run: `51277428370`
+- Post-revert CI result: Success (6m14s)
+- API and Chromium, Firefox, and WebKit regression tests passed.
+
+**Conclusion:** Retain PostgreSQL's default synchronous commit behavior. Do not pursue this optimization again without new supporting evidence.
