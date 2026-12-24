@@ -945,3 +945,38 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 - UI-012 and UI-013: 2/2 passed locally in Chromium.
 - TypeScript typecheck: passed.
 - GitHub Actions CI run `51541793124`: 41/41 API tests and 39/39 UI executions passed across Chromium, Firefox, and WebKit (80/80 total).
+
+### 4.11 API/UI product variant integration test
+
+**Objective:** Verify that a product variant returned by the Saleor GraphQL API corresponds to the variant selected by a user in the storefront.
+
+**Implementation:**
+
+- Added `tests/integration/product-variant.spec.ts`.
+- Reused the existing typed `executeGraphQL` helper to retrieve product variant IDs and names from Saleor.
+- Queried the `ascii-tee` product in `default-channel`.
+- Selected Size M in the storefront.
+- Verified the selected option and variant URL.
+- Compared the storefront's selected variant ID with the ID returned by the API.
+- Disposed of the dedicated API request context after execution.
+
+**Execution architecture:**
+
+- Added a dedicated Playwright `integration` project using Chromium.
+- Added an integration CI step after API tests and before the cross-browser UI suite.
+- The integration scenario executes once; it is not multiplied across the three UI browser engines.
+
+**Validation:**
+
+- Local integration test: 1/1 passed.
+- TypeScript typecheck: passed.
+- GitHub Actions run [51549490394](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51549490394): successful.
+- API regression: 41 tests passed.
+- API/UI integration: 1 test passed.
+- Cross-browser UI regression: 39 executions passed across Chromium, Firefox, and WebKit.
+- Total: 81 successful test executions covering 55 unique scenarios.
+- Workflow duration: 7m44s.
+
+**Decision:** Retain API/UI integration as a separate test category. It validates consistency between backend product data and storefront selection without coupling API and UI retrieval into a single test fixture or repeating the scenario across every UI browser.
+
+**Limitation:** This is product-variant integration coverage, not database integration coverage. Direct PostgreSQL validation and broader API/UI/database workflows remain future work.

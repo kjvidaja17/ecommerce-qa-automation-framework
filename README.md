@@ -56,7 +56,7 @@ Test files:
 - `tests/api/products.spec.ts`
 - `tests/api/graphql-validation.spec.ts`
 
-### Storefront UI Automation â€” 12 Unique Test Cases
+### Storefront UI Automation â€” 13 Unique Test Cases
 
 - UI-001: Storefront homepage loading.
 - UI-002: Featured product visibility.
@@ -76,12 +76,22 @@ Test file: `tests/ui/storefront.spec.ts`
 
 Coverage includes storefront navigation, catalog discovery, product details, cart lifecycle interactions, guest checkout email validation, and product variant selection.
 
+
+### API/UI Integration Automation — 1 Test
+
+- INT-001: Retrieves product variants from the Saleor GraphQL API, selects Size M in the storefront, and verifies that the selected variant ID matches the API response.
+
+Test file: `tests/integration/product-variant.spec.ts`
+
+This test connects backend product data with actual storefront behavior. It runs once in the dedicated Chromium integration project rather than being repeated across the UI browser matrix.
+
 ## Project Structure
 
 - `docs/`: Local environment documentation.
 - `src/api/`: Reusable GraphQL client.
 - `tests/api/`: API automation.
 - `tests/ui/`: Storefront UI automation.
+- `tests/integration/`: API/UI integration automation.
 
 ## Framework Architecture
 
@@ -89,7 +99,7 @@ The framework uses Playwright Test and TypeScript to organize API and storefront
 
 ### Architecture Overview
 
-The framework separates reusable API request logic, API tests, storefront UI tests, configuration, and engineering documentation.
+The framework separates reusable API request logic, API tests, API/UI integration tests, storefront UI tests, configuration, and engineering documentation.
 
 ### Component Responsibilities
 
@@ -98,20 +108,22 @@ The framework separates reusable API request logic, API tests, storefront UI tes
 | `src/api/graphql-client.ts` | Reusable typed GraphQL request execution and response parsing |
 | `tests/api/` | GraphQL functional, validation, and negative testing |
 | `tests/ui/` | Storefront navigation, product, cart, checkout validation, and variant interactions |
+| `tests/integration/` | Validates storefront behavior against data returned by the Saleor GraphQL API |
 | `playwright.config.ts` | Test discovery, environment URLs, browser projects, retries, and reporting |
 | `docs/` | Environment setup and engineering decisions |
 
 ### Execution Architecture
 
-The Playwright configuration defines five projects:
+The Playwright configuration defines six projects:
 
+- `integration` — API/UI integration tests.
 - `api` — GraphQL API automation.
 - `ui` — Storefront UI automation using Microsoft Edge.
 - `ui-chromium` — Playwright Chromium.
 - `ui-firefox` — Firefox.
 - `ui-webkit` — WebKit.
 
-The same UI test suite is reused across the four browser projects, while API tests execute independently.
+The same UI test suite is reused across the four browser projects. API tests and the dedicated API/UI integration test execute independently.
 
 ### Test Diagnostics
 
@@ -253,19 +265,21 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Local Saleor application environment.
 - Reusable GraphQL API request helper.
 - 41 automated API tests.
+- 1 API/UI integration test, validated locally and in GitHub Actions.
 - 13 unique automated storefront UI test cases.
 - Product homepage, collection, listing, and detail page validation.
 - Cart addition, quantity increase/decrease, line price calculation, and item removal workflows.
 - Guest checkout required-email and invalid-email validation.
 - Product size selection, variant URL validation, and selected-variant cart addition.
-- Separate API and UI Playwright projects.
+- Separate API, integration, and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
-- Locally verified Chromium execution for all 12 previous UI scenarios; UI-013 also passed individually.
+- Locally verified Chromium UI execution, including UI-013 and INT-001.
 - GitHub Actions CI workflow with pinned Saleor revisions.
 - Automated database migration and Saleor test-data initialization in CI.
 - TypeScript validation.
 - Playwright report and test-result artifact upload.
+- CI verification: 41 API tests, 1 integration test, and 39 cross-browser UI executions (81 total executions).
 
 ### Planned Development
 
