@@ -489,7 +489,7 @@ The complete storefront UI suite also passed: **9/9 tests in 55.0 seconds**.
 
 TypeScript validation passed with `pnpm run typecheck`.
 
-These results establish local Chromium validation. Cross-browser CI validation of the expanded nine-test suite remains pending.
+These results establish local Chromium validation. The expanded nine-test suite passed GitHub Actions CI run `51518830361`, including Chromium, Firefox, and WebKit.
 
 **Engineering lesson**
 
