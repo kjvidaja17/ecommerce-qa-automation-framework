@@ -515,7 +515,7 @@ Two UI scenarios extend checkout contact-step validation coverage:
 
 Both scenarios passed locally. The complete storefront UI suite passed: **11/11 tests** in Chromium. TypeScript validation also passed with `pnpm run typecheck`.
 
-Cross-browser CI validation is pending.
+The expanded eleven-test suite passed GitHub Actions CI run `51522590186`, including Chromium, Firefox, and WebKit.
 
 **Engineering lesson**
 
