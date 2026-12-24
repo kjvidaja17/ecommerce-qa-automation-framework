@@ -271,6 +271,17 @@ jobs:
           CI: true
           SALEOR_API_URL: http://127.0.0.1:8000
 
+      - name: Run PostgreSQL database tests
+        run: pnpm exec playwright test --project=db --workers=1
+        env:
+          CI: true
+          PGHOST: localhost
+          PGPORT: 5432
+          PGUSER: saleor
+          PGPASSWORD: saleor
+          PGDATABASE: saleor
+          SALEOR_API_URL: http://127.0.0.1:8000
+
       - name: Run API/UI integration tests
         run: pnpm exec playwright test --project=integration
         env:

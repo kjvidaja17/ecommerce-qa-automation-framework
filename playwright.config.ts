@@ -52,6 +52,13 @@ export default defineConfig({
       },
     },
     {
+      name: 'db',
+      testMatch: '**/db/**/*.spec.ts',
+      use: {
+        browserName: 'chromium',
+      },
+    },
+    {
       name: 'api',
       testMatch: '**/api/**/*.spec.ts',
       use: {
