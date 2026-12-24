@@ -911,3 +911,23 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 **Decision:** Retain screenshot capture on failure alongside the existing trace configuration. Do not enable video recording or change CI artifact retention at this stage.
 
 **Conclusion:** The framework now has configured screenshot and trace diagnostics for test failures while preserving its existing reporting and CI artifact workflow.
+
+### 4.9 Selected product variant added to cart
+
+**Objective:** Extend storefront regression coverage beyond variant selection and URL updates to include the add-to-cart workflow.
+
+**Test scenario:**
+- Open the Monospace Tee product page.
+- Select Size M.
+- Verify the selected option and variant URL.
+- Add the product to the cart.
+- Open the cart and verify the Monospace Tee cart item is visible.
+
+**Validation:**
+- Local Chromium UI-013: 1/1 passed.
+- TypeScript typecheck: passed.
+- Cross-browser CI validation: pending.
+
+**Decision:** Retain this scenario as a separate UI regression test. It covers the selected-variant add-to-cart journey, complementing UI-012's variant selection and URL assertions.
+
+**Limitation:** The current assertion confirms the product is present in the cart; it does not independently verify the displayed variant attribute in the cart.

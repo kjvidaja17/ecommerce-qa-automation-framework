@@ -70,6 +70,7 @@ Test files:
 - UI-010: Required guest checkout email validation.
 - UI-011: Invalid guest checkout email validation.
 - UI-012: Product size selection and variant URL updates.
+- UI-013: Adds the selected product variant to the cart.
 
 Test file: `tests/ui/storefront.spec.ts`
 
@@ -209,7 +210,7 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 | Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 12/12 passed |
 | WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 12/12 passed |
 
-GitHub Actions CI run `51528243528` passed all 12 UI scenarios across Chromium, Firefox, and WebKit (36/36 executions). API tests and TypeScript typecheck also passed.
+GitHub Actions CI run `51528243528` passed all 12 UI scenarios across Chromium, Firefox, and WebKit (36/36 executions) in the last verified CI run. API tests and TypeScript typecheck also passed.
 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Local Firefox and WebKit execution are not claimed as verified on this Windows environment.
 
@@ -231,14 +232,14 @@ The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, 
 | Validation | Result |
 |---|---:|
 | API test executions | 41 passed |
-| Chromium UI executions | 12 passed |
-| Firefox UI executions | 12 passed |
-| WebKit UI executions | 12 passed |
-| Total test executions | **77 passed** |
-| Unique test scenarios | **53** |
+| Chromium UI executions | 13 configured; CI pending |
+| Firefox UI executions | 13 configured; CI pending |
+| WebKit UI executions | 13 configured; CI pending |
+| Total test executions | **80 expected** |
+| Unique test scenarios | **54** |
 | TypeScript typecheck | Passed |
 
-The 12 unique UI scenarios run in each of the three CI browser engines, producing 36 UI executions. Together with 41 API tests, this gives 77 test executions across 53 unique scenarios per successful CI run.
+The 13 unique UI scenarios are configured to run in each of the three CI browser engines, producing 39 UI executions. Together with 41 API tests, this gives 80 expected test executions across 54 unique scenarios per successful CI run. The updated total remains pending CI verification.
 The latest successful cross-browser verification is [CI run 51528243528](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51528243528).
 
 Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
@@ -252,15 +253,15 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Local Saleor application environment.
 - Reusable GraphQL API request helper.
 - 41 automated API tests.
-- 12 unique automated storefront UI test cases.
+- 13 unique automated storefront UI test cases.
 - Product homepage, collection, listing, and detail page validation.
 - Cart addition, quantity increase/decrease, line price calculation, and item removal workflows.
 - Guest checkout required-email and invalid-email validation.
-- Product size selection and variant URL validation.
+- Product size selection, variant URL validation, and selected-variant cart addition.
 - Separate API and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
-- Locally verified Chromium execution for all 12 UI scenarios.
+- Locally verified Chromium execution for all 12 previous UI scenarios; UI-013 also passed individually.
 - GitHub Actions CI workflow with pinned Saleor revisions.
 - Automated database migration and Saleor test-data initialization in CI.
 - TypeScript validation.

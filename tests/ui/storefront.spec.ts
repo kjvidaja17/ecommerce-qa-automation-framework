@@ -308,3 +308,33 @@ test('UI-012 - selects a product size and updates the variant URL', async ({
   await expect(page).toHaveURL(/[?&]size=m(?:&|$)/);
   await expect(page).toHaveURL(/[?&]variant=[^&]+/);
 });
+
+test('UI-013 - adds the selected product variant to the cart', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/ascii-tee');
+
+  const sizeM = page.getByRole('button', {
+    name: 'Size M',
+    exact: true,
+  });
+
+  await sizeM.click();
+
+  await expect(sizeM).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/[?&]variant=[^&]+/);
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  await page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  }).click();
+
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  const cartItem = page.getByRole('listitem').filter({
+    has: page.getByRole('link', { name: 'Monospace Tee' }),
+  });
+
+  await expect(cartItem).toBeVisible();
+});
