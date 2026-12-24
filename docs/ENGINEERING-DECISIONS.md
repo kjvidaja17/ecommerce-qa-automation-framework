@@ -1075,8 +1075,8 @@ API-042 also verifies payment gateway initialization. This does not constitute p
 - Checkout API test file: 9/9 passed.
 - TypeScript typecheck: passed.
 - Supported local regression: 66/66 executions passed across API, Chromium UI, integration, and database projects.
-- Firefox and WebKit are configured for CI execution. Local Windows execution remains blocked by missing browser dependencies.
+- Full Saleor QA CI passed, including Firefox and WebKit (run `51621941067`). Local Windows execution remains blocked by missing browser dependencies.
 
 **Outcome**
 
-The framework now has focused API coverage for key guest checkout operations without expanding into redundant scenarios. Cross-browser CI verification for the expanded suite remains pending.
+The framework now has focused API coverage for key guest checkout operations without expanding into redundant scenarios. The expanded suite passed the full cross-browser Saleor QA CI workflow (run `51621941067`).

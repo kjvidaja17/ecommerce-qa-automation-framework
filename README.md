@@ -259,7 +259,7 @@ The payment gateway initialization coverage does not represent completed payment
 Local validation:
 - TypeScript typecheck passed.
 - Supported local regression passed: 66/66 executions across API, Chromium UI, integration, and database projects.
-- Firefox and WebKit remain configured for CI validation; local Windows execution is blocked by missing browser dependencies.
+- Firefox and WebKit passed in GitHub Actions CI; local Windows execution remains blocked by missing browser dependencies.
 ## Continuous Integration
 
 GitHub Actions runs the Saleor QA workflow defined in `.github/workflows/saleor-qa.yml`.
@@ -272,7 +272,7 @@ The workflow runs on:
 
 The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, installs each project's dependencies using its declared pnpm version, initializes PostgreSQL and Saleor, starts the storefront, and runs the regression suite.
 
-The 83-execution result below is the previously verified Milestone 8 CI baseline (run `51607491929`). Milestone 9's expanded 50-test API suite has passed local regression; its updated cross-browser CI verification is pending.
+The 83-execution result below is the previously verified Milestone 8 CI baseline (run `51607491929`). Milestone 9's expanded 50-test API suite has passed local regression and the full cross-browser Saleor QA CI workflow (run `51621941067`).
 ### Verified CI Coverage
 
 | Validation | Result |
