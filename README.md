@@ -243,6 +243,23 @@ GitHub Actions CI run `51541793124` passed all 13 UI scenarios across Chromium, 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Local Firefox and WebKit execution are not claimed as verified on this Windows environment.
 
 WebKit on Linux provides browser-engine coverage. It does not establish compatibility with the branded Safari browser on macOS. Windows CI and native macOS Safari validation remain future work.
+### Checkout API Automation - 9 Tests
+
+Milestone 9 adds nine checkout API scenarios (API-042–049 and API-051):
+
+- Guest checkout creation with shipping details, delivery method selection, and payment gateway initialization.
+- Checkout creation with multiple product quantities and variants.
+- Checkout retrieval and cart-content validation.
+- Checkout line quantity updates and removal.
+- Checkout email and shipping-address updates, including persistence validation.
+- Invalid guest email rejection.
+
+The payment gateway initialization coverage does not represent completed payment transaction processing or order completion. Those remain future work.
+
+Local validation:
+- TypeScript typecheck passed.
+- Supported local regression passed: 66/66 executions across API, Chromium UI, integration, and database projects.
+- Firefox and WebKit remain configured for CI validation; local Windows execution is blocked by missing browser dependencies.
 ## Continuous Integration
 
 GitHub Actions runs the Saleor QA workflow defined in `.github/workflows/saleor-qa.yml`.
@@ -255,6 +272,7 @@ The workflow runs on:
 
 The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, installs each project's dependencies using its declared pnpm version, initializes PostgreSQL and Saleor, starts the storefront, and runs the regression suite.
 
+The 83-execution result below is the previously verified Milestone 8 CI baseline (run `51607491929`). Milestone 9's expanded 50-test API suite has passed local regression; its updated cross-browser CI verification is pending.
 ### Verified CI Coverage
 
 | Validation | Result |
@@ -282,7 +300,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 
 - Local Saleor application environment.
 - Reusable GraphQL API request helper.
-- 41 automated API tests.
+- 50 automated API tests.
 - 1 API/UI integration test, validated locally and in GitHub Actions.
 - 13 unique automated storefront UI test cases.
 - Product homepage, collection, listing, and detail page validation.
@@ -303,7 +321,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 ### Planned Development
 
 - Additional product variant and attribute coverage.
-- End-to-end checkout progression and order completion automation.
+- Order completion and payment transaction automation.
 - Customer and order API coverage.
 - Integrated API, UI, and database end-to-end testing.
 - Windows Edge CI compatibility testing.

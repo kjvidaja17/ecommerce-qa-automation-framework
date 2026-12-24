@@ -1057,3 +1057,26 @@ Product and variant identity fields are compared between the GraphQL API and Pos
 **Outcome**
 
 PostgreSQL automation is now integrated into the regression pipeline, adding database-level validation while preserving the existing API, UI, and integration test layers.
+
+## 4.15 Checkout API Workflow Automation
+
+**Context**
+
+The framework had API, UI, integration, and database coverage, but lacked focused API automation for the checkout workflow.
+
+**Decision**
+
+Add nine checkout API scenarios in `tests/api/orders.spec.ts` (API-042–049 and API-051). Coverage includes guest checkout creation, shipping details, delivery method selection, cart quantities and variants, checkout retrieval, line updates and removal, email and shipping-address updates, and invalid email validation.
+
+API-042 also verifies payment gateway initialization. This does not constitute payment transaction processing or order completion; those capabilities remain outside the current scope.
+
+**Validation**
+
+- Checkout API test file: 9/9 passed.
+- TypeScript typecheck: passed.
+- Supported local regression: 66/66 executions passed across API, Chromium UI, integration, and database projects.
+- Firefox and WebKit are configured for CI execution. Local Windows execution remains blocked by missing browser dependencies.
+
+**Outcome**
+
+The framework now has focused API coverage for key guest checkout operations without expanding into redundant scenarios. Cross-browser CI verification for the expanded suite remains pending.

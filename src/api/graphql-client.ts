@@ -29,8 +29,13 @@ export async function executeGraphQL<TData>(
   request: APIRequestContext,
   payload: GraphQLRequest,
 ): Promise<GraphQLResult<TData>> {
+  const token = process.env.SALEOR_API_TOKEN;
+
   const httpResponse = await request.post('/graphql/', {
     data: payload,
+    headers: token
+      ? { Authorization: `Bearer ${token}` }
+      : undefined,
   });
 
   let body: GraphQLResponse<TData>;
