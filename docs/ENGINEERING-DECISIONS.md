@@ -778,3 +778,39 @@ All API tests and Chromium, Firefox, and WebKit UI tests passed.
 - API and Chromium, Firefox, and WebKit regression tests passed.
 
 **Conclusion:** Retain PostgreSQL's default synchronous commit behavior. Do not pursue this optimization again without new supporting evidence.
+
+
+### 9.3 Saleor Seed Data Optimization (December 24, 2026)
+
+**Objective:** Reduce CI test-data initialization time without affecting the application data required by the current regression suite.
+
+**Experiment:**
+- Updated the Saleor `populatedb` command to include `--withoutimages`.
+- Preserved superuser creation and the remaining Saleor seed-data operations.
+- Did not modify Saleor source code or migration files.
+- Kept the existing API and Chromium, Firefox, and WebKit regression tests unchanged.
+
+**Implementation:**
+
+`manage.py populatedb --createsuperuser --withoutimages`
+
+**Results:**
+
+| CI run | Seed duration | Result |
+|---|---:|---|
+| 51277428370 (previous baseline) | 30 seconds | Success |
+| 51281755143 (experiment) | 23 seconds | Success |
+| 51501803382 (repeat experiment) | 25 seconds | Success |
+
+The two experimental runs averaged 24 seconds, approximately 20% below the observed 30-second baseline.
+
+Both experimental runs passed TypeScript validation, API regression tests, and Chromium, Firefox, and WebKit UI tests.
+
+**Decision:** Retain `--withoutimages` in the CI seed command.
+
+**Limitations:**
+- The timing comparison is observational, not a controlled benchmark.
+- The current regression suite passes without generated product images.
+- Future image-dependent tests must explicitly reassess this decision.
+
+**Conclusion:** Omitting generated images is a validated configuration for the current CI regression suite and provides a modest observed reduction in seed initialization time.
