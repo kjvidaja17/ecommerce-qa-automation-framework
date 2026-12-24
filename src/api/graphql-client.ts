@@ -17,6 +17,7 @@ export interface GraphQLError {
 export interface GraphQLResponse<TData> {
   data?: TData | null;
   errors?: GraphQLError[];
+  extensions?: Record<string, unknown>;
 }
 
 export interface GraphQLResult<TData> {
