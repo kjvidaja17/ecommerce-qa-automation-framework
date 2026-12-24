@@ -530,7 +530,7 @@ Checkout validation should be tested at the user-facing form boundary. Checking 
 **Implementation notes**
 
 - Uses the actual seeded product at `/en/default-channel/products/ascii-tee`.
-- Locates the size option by its accessible name, `Size M`.
+- Locates the size option by a partial accessible-name match (`Size M`), accommodating the discount text included in the full accessible name (`Size M, 50% off`).
 - Verifies `aria-pressed="true"` after selection.
 - Verifies that the URL contains both the `size` attribute and the selected `variant` identifier.
 
@@ -538,7 +538,7 @@ Checkout validation should be tested at the user-facing form boundary. Checking 
 
 - UI-012 passed locally in Chromium.
 - `pnpm run typecheck` passed.
-- GitHub Actions CI run `51528243528` passed, including Chromium, Firefox, and WebKit.
+- GitHub Actions CI run `51541793124` passed all 13 UI scenarios in Chromium, Firefox, and WebKit.
 
 ## 5. CI Implementation and Troubleshooting History
 
@@ -925,9 +925,23 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 
 **Validation:**
 - Local Chromium UI-013: 1/1 passed.
+- GitHub Actions CI run `51541793124`: UI-013 passed in Chromium, Firefox, and WebKit.
 - TypeScript typecheck: passed.
-- Cross-browser CI validation: pending.
+- Cross-browser CI validation: passed in all three browser engines.
 
 **Decision:** Retain this scenario as a separate UI regression test. It covers the selected-variant add-to-cart journey, complementing UI-012's variant selection and URL assertions.
 
 **Limitation:** The current assertion confirms the product is present in the cart; it does not independently verify the displayed variant attribute in the cart.
+
+### 4.10 Discounted variant accessible-name matching
+
+**Issue:** UI-012 and UI-013 initially failed in all three CI browser engines because the exact accessible-name locator `Size M` did not match the discounted option.
+
+**Evidence:** The Playwright accessibility snapshot showed the button's accessible name as `Size M, 50% off`.
+
+**Resolution:** Removed `exact: true` from both size locators, allowing Playwright to match the stable `Size M` portion while retaining the accessible role-based locator.
+
+**Validation:**
+- UI-012 and UI-013: 2/2 passed locally in Chromium.
+- TypeScript typecheck: passed.
+- GitHub Actions CI run `51541793124`: 41/41 API tests and 39/39 UI executions passed across Chromium, Firefox, and WebKit (80/80 total).

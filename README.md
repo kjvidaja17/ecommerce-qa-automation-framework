@@ -206,11 +206,11 @@ The existing `pnpm test:ui` command uses the locally installed Microsoft Edge br
 | Browser Project | Configuration | Verified Execution |
 |---|---|---|
 | Microsoft Edge (`ui`) | Configured | Local Windows execution; 7/7 tests passed |
-| Playwright Chromium (`ui-chromium`) | Configured | Local Windows execution; 12/12 passed; CI Ubuntu; 12/12 passed |
-| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 12/12 passed |
-| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 12/12 passed |
+| Playwright Chromium (`ui-chromium`) | Configured | Local Windows execution; 13/13 passed; CI Ubuntu; 13/13 passed |
+| Firefox (`ui-firefox`) | Configured | GitHub Actions on Ubuntu; 13/13 passed |
+| WebKit (`ui-webkit`) | Configured | GitHub Actions on Ubuntu; 13/13 passed |
 
-GitHub Actions CI run `51528243528` passed all 12 UI scenarios across Chromium, Firefox, and WebKit (36/36 executions) in the last verified CI run. API tests and TypeScript typecheck also passed.
+GitHub Actions CI run `51541793124` passed all 13 UI scenarios across Chromium, Firefox, and WebKit (39/39 executions). All 41 API tests and TypeScript typecheck also passed.
 
 Microsoft Edge remains the local Windows browser through Playwright's `msedge` channel. Local Firefox and WebKit execution are not claimed as verified on this Windows environment.
 
@@ -232,15 +232,15 @@ The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, 
 | Validation | Result |
 |---|---:|
 | API test executions | 41 passed |
-| Chromium UI executions | 13 configured; CI pending |
-| Firefox UI executions | 13 configured; CI pending |
-| WebKit UI executions | 13 configured; CI pending |
-| Total test executions | **80 expected** |
+| Chromium UI executions | 13 passed |
+| Firefox UI executions | 13 passed |
+| WebKit UI executions | 13 passed |
+| Total test executions | **80 passed** |
 | Unique test scenarios | **54** |
 | TypeScript typecheck | Passed |
 
-The 13 unique UI scenarios are configured to run in each of the three CI browser engines, producing 39 UI executions. Together with 41 API tests, this gives 80 expected test executions across 54 unique scenarios per successful CI run. The updated total remains pending CI verification.
-The latest successful cross-browser verification is [CI run 51528243528](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51528243528).
+The 13 unique UI scenarios ran successfully in each of the three CI browser engines, producing 39 passing UI executions. Together with 41 passing API tests, the workflow completed all 80 test executions across 54 unique scenarios.
+The latest successful cross-browser verification is [CI run 51541793124](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51541793124).
 
 Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
 
