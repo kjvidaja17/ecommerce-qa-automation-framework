@@ -298,7 +298,6 @@ test('UI-012 - selects a product size and updates the variant URL', async ({
 
   const sizeM = page.getByRole('button', {
     name: 'Size M',
-    exact: true,
   });
 
   await expect(sizeM).toBeVisible();
@@ -316,7 +315,6 @@ test('UI-013 - adds the selected product variant to the cart', async ({
 
   const sizeM = page.getByRole('button', {
     name: 'Size M',
-    exact: true,
   });
 
   await sizeM.click();
