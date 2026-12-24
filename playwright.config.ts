@@ -36,6 +36,14 @@ export default defineConfig({
 
   projects: [
     {
+      name: 'integration',
+      testMatch: '**/integration/**/*.spec.ts',
+      use: {
+        baseURL: storefrontUrl,
+        browserName: 'chromium',
+      },
+    },
+    {
       name: 'api',
       testMatch: '**/api/**/*.spec.ts',
       use: {
@@ -80,4 +88,3 @@ export default defineConfig({
     },
   ],
 });
-

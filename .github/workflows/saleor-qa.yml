@@ -271,6 +271,13 @@ jobs:
           CI: true
           SALEOR_API_URL: http://127.0.0.1:8000
 
+      - name: Run API/UI integration tests
+        run: pnpm exec playwright test --project=integration
+        env:
+          CI: true
+          SALEOR_API_URL: http://127.0.0.1:8000
+          SALEOR_STOREFRONT_URL: http://127.0.0.1:3000
+
       - name: Run Chromium, Firefox, and WebKit UI tests
         run: pnpm test:ui:engines
         env:
