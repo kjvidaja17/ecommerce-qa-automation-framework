@@ -235,3 +235,58 @@ test('UI-009 - removes a product and displays the empty cart state', async ({
     page.getByText('Your bag is empty', { exact: true }),
   ).toBeVisible();
 });
+
+test('UI-010 - requires an email address during guest checkout', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/mighty-mug');
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  await page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  }).click();
+
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.getByRole('link', { name: /checkout/i }).click();
+
+  const emailInput = page.locator('input[type="email"]');
+
+  await expect(emailInput).toBeVisible();
+
+  await page.getByRole('button', {
+    name: /continue to (shipping|payment)/i,
+  }).click();
+
+  await expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#email-error')).toBeVisible();
+});
+
+test('UI-011 - rejects an invalid email address during guest checkout', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/mighty-mug');
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  await page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  }).click();
+
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.getByRole('link', { name: /checkout/i }).click();
+
+  const emailInput = page.locator('input[type="email"]');
+
+  await expect(emailInput).toBeVisible();
+  await emailInput.fill('invalid-email');
+
+  await page.getByRole('button', {
+    name: /continue to (shipping|payment)/i,
+  }).click();
+
+  await expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#email-error')).toBeVisible();
+});

@@ -39,7 +39,7 @@ An independent QA automation portfolio project using Saleor Platform and Saleor 
 
 ## Implemented Test Coverage
 
-### API Automation — 41 Tests
+### API Automation â€” 41 Tests
 
 - Shop and product retrieval.
 - Forward and backward pagination.
@@ -56,7 +56,7 @@ Test files:
 - `tests/api/products.spec.ts`
 - `tests/api/graphql-validation.spec.ts`
 
-### Storefront UI Automation — 9 Unique Test Cases
+### Storefront UI Automation â€” 11 Unique Test Cases
 
 - UI-001: Storefront homepage loading.
 - UI-002: Featured product visibility.
@@ -67,10 +67,12 @@ Test files:
 - UI-007: Cart addition and quantity update.
 - UI-008: Cart quantity decrease and original line price restoration.
 - UI-009: Cart item removal and empty cart state.
+- UI-010: Required guest checkout email validation.
+- UI-011: Invalid guest checkout email validation.
 
 Test file: `tests/ui/storefront.spec.ts`
 
-Coverage includes storefront navigation, catalog discovery, product details, and cart lifecycle interactions: adding items, updating quantities, and removing items.
+Coverage includes storefront navigation, catalog discovery, product details, cart lifecycle interactions, and guest checkout email validation.
 
 ## Project Structure
 
@@ -211,9 +213,10 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Local Saleor application environment.
 - Reusable GraphQL API request helper.
 - 41 automated API tests.
-- Nine unique automated storefront UI test cases.
+- Eleven unique automated storefront UI test cases.
 - Product homepage, collection, listing, and detail page validation.
 - Cart addition, quantity increase/decrease, line price calculation, and item removal workflows.
+- Guest checkout required-email and invalid-email validation.
 - Separate API and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
@@ -226,7 +229,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 ### Planned Development
 
 - Product variant and attribute testing.
-- Checkout workflow automation.
+- End-to-end checkout progression and order completion automation.
 - Customer and order API coverage.
 - Automated PostgreSQL database testing and data validation.
 - Python utilities and supporting test scripts.
@@ -236,8 +239,8 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - AI-assisted test design, analysis, and QA workflows.
 ## Engineering Documentation
 
-- [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) — application setup, configuration, and test execution.
-- [Engineering Decisions, Observations & Lessons Learned](docs/ENGINEERING-DECISIONS.md) — project history, technical decisions, troubleshooting, and lessons learned.
+- [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) â€” application setup, configuration, and test execution.
+- [Engineering Decisions, Observations & Lessons Learned](docs/ENGINEERING-DECISIONS.md) â€” project history, technical decisions, troubleshooting, and lessons learned.
 
 ## Disclaimer
 

@@ -495,6 +495,32 @@ These results establish local Chromium validation. The expanded nine-test suite 
 
 Cart testing should validate the complete item lifecycle, including quantity changes, price recalculation, removal, and the resulting empty state. Dynamic price assertions make tests resilient to valid catalog pricing and promotions.
 
+### 4.7 Guest checkout email validation
+
+**Scenarios**
+
+Two UI scenarios extend checkout contact-step validation coverage:
+
+- **UI-010:** Attempts to continue guest checkout without entering an email address and verifies that the email field is marked invalid and its validation message is displayed.
+- **UI-011:** Enters an invalid email address and verifies the same validation feedback.
+
+**Implementation notes**
+
+- Both scenarios add the Mighty Mug product, open the cart drawer, and navigate through its checkout link.
+- The tests verify the email input's `aria-invalid` attribute and the associated `#email-error` alert.
+- The cart dialog is explicitly awaited before following the checkout link to ensure deterministic navigation.
+- These scenarios cover contact-step validation, not the complete shipping, payment, or order-completion workflow.
+
+**Outcome**
+
+Both scenarios passed locally. The complete storefront UI suite passed: **11/11 tests** in Chromium. TypeScript validation also passed with `pnpm run typecheck`.
+
+Cross-browser CI validation is pending.
+
+**Engineering lesson**
+
+Checkout validation should be tested at the user-facing form boundary. Checking accessible validation state and its associated alert verifies both input feedback and the presence of an announced error without coupling the tests to translated message text.
+
 ## 5. CI Implementation and Troubleshooting History
 
 ### 5.1 CI workflow design
