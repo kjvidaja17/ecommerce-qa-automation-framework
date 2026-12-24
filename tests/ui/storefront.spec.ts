@@ -182,3 +182,56 @@ test('UI-007 - adds a product to the cart and updates its quantity', async ({
     `$${(initialPrice * 2).toFixed(2)}`,
   );
 });
+
+test('UI-008 - decreases cart quantity and restores the original line price', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/mighty-mug');
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  await page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  }).click();
+
+  const cartItem = page.getByRole('listitem').filter({
+    has: page.getByRole('link', { name: 'Mighty Mug' }),
+  });
+
+  const priceLocator = cartItem.getByText(/^\$\d+\.\d{2}$/).first();
+  const initialPriceText = await priceLocator.textContent();
+  const initialPrice = Number(initialPriceText?.replace('$', ''));
+
+  expect(initialPrice).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'Increase quantity' }).click();
+
+  await expect(page.getByText('(2 items)', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Decrease quantity' }).click();
+
+  await expect(page.getByText('(1 item)', { exact: true })).toBeVisible();
+  await expect(priceLocator).toHaveText(`$${initialPrice.toFixed(2)}`);
+});
+
+test('UI-009 - removes a product and displays the empty cart state', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/mighty-mug');
+
+  await page.getByRole('button', { name: 'Add to bag' }).click();
+
+  await page.getByRole('button', {
+    name: /1 item in cart, view bag/i,
+  }).click();
+
+  await expect(page.getByRole('dialog')).toBeVisible();
+
+  await page.getByRole('button', {
+    name: 'Remove Mighty Mug',
+  }).click();
+
+  await expect(
+    page.getByText('Your bag is empty', { exact: true }),
+  ).toBeVisible();
+});

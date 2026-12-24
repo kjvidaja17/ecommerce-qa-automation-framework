@@ -464,6 +464,37 @@ CI run `50828211614` subsequently passed API tests, TypeScript typecheck, and al
 
 Interactive UI tests should account for asynchronous state updates and scope locators to the relevant component when the same displayed value appears in multiple locations.
 
+### 4.6 Cart quantity decrease and item removal
+
+**Scenarios**
+
+Two additional UI scenarios extend cart lifecycle coverage:
+
+- **UI-008:** Adds a product, increases its quantity, then decreases it. Verifies that the cart returns to one item and the original line price is restored.
+- **UI-009:** Adds a product, opens the cart drawer, removes the product, and verifies that the empty-cart message is displayed.
+
+**Implementation notes**
+
+- Both scenarios use the Mighty Mug product.
+- Assertions verify the resulting cart state rather than relying on fixed product prices.
+- The removal locator uses the product-specific accessible button name exposed by the cart drawer.
+
+**Outcome**
+
+Both scenarios passed individually in local Chromium.
+
+The complete cart workflow regression (UI-007 through UI-009) passed: **3/3 tests in 31.5 seconds**.
+
+The complete storefront UI suite also passed: **9/9 tests in 55.0 seconds**.
+
+TypeScript validation passed with `pnpm run typecheck`.
+
+These results establish local Chromium validation. Cross-browser CI validation of the expanded nine-test suite remains pending.
+
+**Engineering lesson**
+
+Cart testing should validate the complete item lifecycle, including quantity changes, price recalculation, removal, and the resulting empty state. Dynamic price assertions make tests resilient to valid catalog pricing and promotions.
+
 ## 5. CI Implementation and Troubleshooting History
 
 ### 5.1 CI workflow design
