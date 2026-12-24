@@ -131,6 +131,15 @@ The additional browser projects require their corresponding Playwright browser b
 ### View Playwright Report
 
     pnpm report
+### Failure Diagnostics
+
+Playwright retains execution traces on failure and captures screenshots only when a test fails.
+
+- Screenshots and trace files are stored under `test-results`.
+- Open the HTML report with `pnpm report`.
+- Inspect recorded execution details with the Playwright trace viewer.
+
+GitHub Actions uploads the HTML report and available test results as the `saleor-qa-test-results` artifact, retained for 14 days.
 
 ## Playwright Configuration
 

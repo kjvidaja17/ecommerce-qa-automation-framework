@@ -814,3 +814,24 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 - Future image-dependent tests must explicitly reassess this decision.
 
 **Conclusion:** Omitting generated images is a validated configuration for the current CI regression suite and provides a modest observed reduction in seed initialization time.
+
+### 9.4 Playwright Failure Diagnostics (December 24, 2026)
+
+**Objective:** Improve the evidence available when automated tests fail without introducing unnecessary video recording or changing CI artifact retention.
+
+**Implementation:**
+- Retain Playwright execution traces on failure using `trace: 'retain-on-failure'`.
+- Capture screenshots only when tests fail using `screenshot: 'only-on-failure'`.
+- Keep the existing `list` and HTML reporters.
+- Keep `test-results` as the Playwright output directory.
+- Preserve the existing GitHub Actions artifact upload of `playwright-report/` and `test-results/`, with 14-day retention.
+
+**Validation:**
+- TypeScript validation: passed.
+- Local Chromium UI regression: 7/7 passed in 37 seconds.
+- A controlled, deliberately failing Edge test generated `test-failed-1.png` (96,345 bytes) and `trace.zip` (563,809 bytes).
+- Screenshot and trace artifact generation was verified under the local `ui` project.
+
+**Decision:** Retain screenshot capture on failure alongside the existing trace configuration. Do not enable video recording or change CI artifact retention at this stage.
+
+**Conclusion:** The framework now has configured screenshot and trace diagnostics for test failures while preserving its existing reporting and CI artifact workflow.

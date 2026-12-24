@@ -125,6 +125,22 @@ API tests require the Saleor backend to be available.
 UI tests require both the Saleor backend and Paper storefront to be available.
 
 Playwright writes test results to `test-results` and the HTML report to `playwright-report`.
+### Failure Diagnostics
+
+The Playwright configuration enables:
+
+- Trace retention on test failure.
+- Screenshot capture only on test failure.
+
+Inspect generated files under `test-results`. To inspect a trace, run:
+
+    pnpm exec playwright show-trace <path-to-trace.zip>
+
+Open the HTML report using:
+
+    pnpm report
+
+GitHub Actions uploads the HTML report and available test-result files as the `saleor-qa-test-results` artifact. Artifacts are retained for 14 days.
 
 ## Current Automated Test Coverage
 
