@@ -1023,3 +1023,37 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 **Decision:** Retain shared UI project settings to reduce configuration duplication and prevent configuration drift.
 
 **Limitation:** Firefox and WebKit were not locally validated as part of this change.
+
+## 4.14 PostgreSQL Database Automation and Data Validation
+
+**Context**
+
+The framework previously validated Saleor behavior through API and UI tests but lacked direct database-level validation.
+
+**Decision**
+
+Introduce a dedicated PostgreSQL test layer using the `pg` Node.js client and a read-only connection pool.
+
+The database test project validates:
+- PostgreSQL connectivity and read-only session configuration.
+- Saleor API product and variant data against corresponding PostgreSQL records.
+- Channel listing currency consistency, positive prices, and purchase availability.
+
+The database tests use a dedicated Playwright project named `db` and run in GitHub Actions after API tests.
+
+**Validation**
+
+- Local TypeScript typecheck passed.
+- Local PostgreSQL database tests passed: 2/2.
+- GitHub Actions run `51607491929` passed.
+- PostgreSQL CI test step passed.
+- Full CI workflow completed successfully in 7 minutes and 7 seconds.
+- Overall framework coverage: 83 test executions across 57 unique scenarios.
+
+**Limitation**
+
+Product and variant identity fields are compared between the GraphQL API and PostgreSQL. Channel listing price, currency, and availability are validated directly against PostgreSQL because the public GraphQL query used in this test does not expose the restricted `channelListings` field without authentication.
+
+**Outcome**
+
+PostgreSQL automation is now integrated into the regression pipeline, adding database-level validation while preserving the existing API, UI, and integration test layers.

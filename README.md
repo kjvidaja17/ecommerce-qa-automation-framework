@@ -9,7 +9,7 @@ An independent QA automation portfolio project using Saleor Platform and Saleor 
 - Develop reusable API and UI automation.
 - Validate GraphQL behavior and e-commerce workflows.
 - Apply positive, negative, boundary, and integration testing.
-- Expand into database testing, integrated API/UI/database workflows, and AI-assisted QA.
+- Build on database testing with integrated API/UI/database workflows and AI-assisted QA.
 
 ## Application Under Test
 
@@ -85,13 +85,24 @@ Test file: `tests/integration/product-variant.spec.ts`
 
 This test connects backend product data with actual storefront behavior. It runs once in the dedicated Chromium integration project rather than being repeated across the UI browser matrix.
 
+### PostgreSQL Database Automation - 2 Tests
+
+- DB connectivity test: verifies the Saleor PostgreSQL connection and read-only session.
+- DB-001: compares API product and variant identity data with PostgreSQL, then validates channel listing currency, positive price, and purchase availability directly in the database.
+
+Test files: `tests/db/database.spec.ts` and `tests/db/product-data.spec.ts`.
+
+The database tests run in the dedicated `db` Playwright project and are included in the GitHub Actions workflow.
+
 ## Project Structure
 
 - `docs/`: Local environment documentation.
 - `src/api/`: Reusable GraphQL client.
+- `src/db/`: Read-only PostgreSQL database client.
 - `tests/api/`: API automation.
 - `tests/ui/`: Storefront UI automation.
 - `tests/integration/`: API/UI integration automation.
+- `tests/db/`: PostgreSQL connectivity and data validation.
 
 ## Framework Architecture
 
@@ -99,7 +110,7 @@ The framework uses Playwright Test and TypeScript to organize API and storefront
 
 ### Architecture Overview
 
-The framework separates reusable API request logic, API tests, API/UI integration tests, storefront UI tests, configuration, and engineering documentation.
+The framework separates reusable API request logic, API tests, API/UI integration tests, PostgreSQL database tests, storefront UI tests, configuration, and engineering documentation.
 
 ### Component Responsibilities
 
@@ -109,14 +120,17 @@ The framework separates reusable API request logic, API tests, API/UI integratio
 | `tests/api/` | GraphQL functional, validation, and negative testing |
 | `tests/ui/` | Storefront navigation, product, cart, checkout validation, and variant interactions |
 | `tests/integration/` | Validates storefront behavior against data returned by the Saleor GraphQL API |
+| `src/db/` | Read-only PostgreSQL connection pool and query helper |
+| `tests/db/` | PostgreSQL connectivity and API/database product-variant validation |
 | `playwright.config.ts` | Test discovery, environment URLs, browser projects, retries, and reporting |
 | `docs/` | Environment setup and engineering decisions |
 
 ### Execution Architecture
 
-The Playwright configuration defines six projects:
+The Playwright configuration defines seven projects:
 
 - `integration` — API/UI integration tests.
+- `db` - PostgreSQL database tests.
 - `api` — GraphQL API automation.
 - `ui` — Storefront UI automation using Microsoft Edge.
 - `ui-chromium` — Playwright Chromium.
@@ -199,17 +213,19 @@ GitHub Actions uploads the HTML report and available test results as the `saleor
 
 ## Playwright Configuration
 
-The framework uses five separate Playwright projects:
+The framework uses seven separate Playwright projects:
 
 | Project | Test Location | Browser / Engine | Base URL |
 |---|---|---|---|
 | `api` | `tests/api/` | No browser | `localhost:8000` |
+| `integration` | `tests/integration/` | Chromium | Saleor API and storefront |
+| `db` | `tests/db/` | Chromium | PostgreSQL and Saleor API |
 | `ui` | `tests/ui/` | Microsoft Edge | `localhost:3000` |
 | `ui-chromium` | `tests/ui/` | Playwright Chromium | `localhost:3000` |
 | `ui-firefox` | `tests/ui/` | Firefox | `localhost:3000` |
 | `ui-webkit` | `tests/ui/` | WebKit | `localhost:3000` |
 
-The API and UI suites can be executed independently.
+The API, integration, database, and UI suites can be executed independently.
 
 The existing `pnpm test:ui` command uses the locally installed Microsoft Edge browser through Playwright's `msedge` channel.
 
@@ -247,12 +263,14 @@ The Ubuntu CI job checks out pinned Saleor Platform and Saleor Paper revisions, 
 | Chromium UI executions | 13 passed |
 | Firefox UI executions | 13 passed |
 | WebKit UI executions | 13 passed |
-| Total test executions | **80 passed** |
-| Unique test scenarios | **54** |
+| API/UI integration executions | 1 passed |
+| PostgreSQL database executions | 2 passed |
+| Total test executions | **83 passed** |
+| Unique test scenarios | **57** |
 | TypeScript typecheck | Passed |
 
-The 13 unique UI scenarios ran successfully in each of the three CI browser engines, producing 39 passing UI executions. Together with 41 passing API tests, the workflow completed all 80 test executions across 54 unique scenarios.
-The latest successful cross-browser verification is [CI run 51541793124](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51541793124).
+The workflow completed 41 API, 1 API/UI integration, 2 PostgreSQL database, and 39 cross-browser UI test executions. This represents 83 test executions across 57 unique scenarios.
+The latest successful full CI verification is [CI run 51607491929](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51607491929).
 
 Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
 
@@ -271,22 +289,22 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Cart addition, quantity increase/decrease, line price calculation, and item removal workflows.
 - Guest checkout required-email and invalid-email validation.
 - Product size selection, variant URL validation, and selected-variant cart addition.
-- Separate API, integration, and UI Playwright projects.
+- Separate API, integration, database, and UI Playwright projects.
 - Four configured UI browser projects: Microsoft Edge, Chromium, Firefox, and WebKit.
 - Locally verified Microsoft Edge UI automation.
 - Locally verified Chromium UI execution, including UI-013 and INT-001.
 - GitHub Actions CI workflow with pinned Saleor revisions.
 - Automated database migration and Saleor test-data initialization in CI.
+- Read-only PostgreSQL database automation and API/database product-variant validation.
 - TypeScript validation.
 - Playwright report and test-result artifact upload.
-- CI verification: 41 API tests, 1 integration test, and 39 cross-browser UI executions (81 total executions).
+- CI verification: 41 API, 1 integration, 2 database, and 39 cross-browser UI executions (83 total executions across 57 unique scenarios).
 
 ### Planned Development
 
 - Additional product variant and attribute coverage.
 - End-to-end checkout progression and order completion automation.
 - Customer and order API coverage.
-- Automated PostgreSQL database testing and data validation.
 - Integrated API, UI, and database end-to-end testing.
 - Windows Edge CI compatibility testing.
 - Native macOS Safari compatibility validation.
