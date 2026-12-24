@@ -538,7 +538,7 @@ Checkout validation should be tested at the user-facing form boundary. Checking 
 
 - UI-012 passed locally in Chromium.
 - `pnpm run typecheck` passed.
-- Cross-browser CI validation is pending.
+- GitHub Actions CI run `51528243528` passed, including Chromium, Firefox, and WebKit.
 
 ## 5. CI Implementation and Troubleshooting History
 
