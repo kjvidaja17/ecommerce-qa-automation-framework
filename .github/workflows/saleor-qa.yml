@@ -294,6 +294,7 @@ jobs:
           name: saleor-qa-test-results
           path: |
             playwright-report/
+            playwright-report.json
             test-results/
           if-no-files-found: ignore
           retention-days: 14
