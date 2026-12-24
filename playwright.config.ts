@@ -8,6 +8,14 @@ const storefrontUrl =
 
 const uiTestMatch = '**/ui/**/*.spec.ts';
 
+const uiProjectOptions = {
+  testMatch: uiTestMatch,
+  use: {
+    baseURL: storefrontUrl,
+    browserName: 'chromium' as const,
+  },
+};
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -55,34 +63,29 @@ export default defineConfig({
     },
     {
       name: 'ui',
-      testMatch: uiTestMatch,
+      ...uiProjectOptions,
       use: {
-        baseURL: storefrontUrl,
-        browserName: 'chromium',
+        ...uiProjectOptions.use,
         channel: 'msedge',
       },
     },
     {
       name: 'ui-chromium',
-      testMatch: uiTestMatch,
-      use: {
-        baseURL: storefrontUrl,
-        browserName: 'chromium',
-      },
+      ...uiProjectOptions,
     },
     {
       name: 'ui-firefox',
-      testMatch: uiTestMatch,
+      ...uiProjectOptions,
       use: {
-        baseURL: storefrontUrl,
+        ...uiProjectOptions.use,
         browserName: 'firefox',
       },
     },
     {
       name: 'ui-webkit',
-      testMatch: uiTestMatch,
+      ...uiProjectOptions,
       use: {
-        baseURL: storefrontUrl,
+        ...uiProjectOptions.use,
         browserName: 'webkit',
       },
     },

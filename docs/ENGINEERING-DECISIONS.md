@@ -1002,3 +1002,24 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 **Decision:** Retain the optional extensions property to support GraphQL response metadata without introducing unnecessary client abstractions.
 
 **Limitation:** The extensions field is intentionally typed as a generic record. Specific metadata structures, such as query cost, can receive dedicated types if future test scenarios require them.
+
+### 4.13 Shared Playwright UI project configuration
+
+**Objective:** Reduce duplicated configuration across browser-specific UI projects.
+
+**Implementation:**
+
+- Introduced a shared `uiProjectOptions` configuration object.
+- Centralized the UI test match pattern and storefront base URL.
+- Reused shared settings across Edge, Chromium, Firefox, and WebKit projects.
+- Preserved browser-specific settings, project names, and test coverage.
+
+**Validation:**
+
+- TypeScript typecheck: passed.
+- Edge and Chromium UI tests: 26/26 passed.
+- `git diff --check`: passed.
+
+**Decision:** Retain shared UI project settings to reduce configuration duplication and prevent configuration drift.
+
+**Limitation:** Firefox and WebKit were not locally validated as part of this change.
