@@ -521,6 +521,25 @@ The expanded eleven-test suite passed GitHub Actions CI run `51522590186`, inclu
 
 Checkout validation should be tested at the user-facing form boundary. Checking accessible validation state and its associated alert verifies both input feedback and the presence of an announced error without coupling the tests to translated message text.
 
+### 4.8 Product variant selection
+
+**Scenario**
+
+- **UI-012:** Selects the Medium size on the Monospace Tee product page and verifies the selected state and URL updates.
+
+**Implementation notes**
+
+- Uses the actual seeded product at `/en/default-channel/products/ascii-tee`.
+- Locates the size option by its accessible name, `Size M`.
+- Verifies `aria-pressed="true"` after selection.
+- Verifies that the URL contains both the `size` attribute and the selected `variant` identifier.
+
+**Validation**
+
+- UI-012 passed locally in Chromium.
+- `pnpm run typecheck` passed.
+- Cross-browser CI validation is pending.
+
 ## 5. CI Implementation and Troubleshooting History
 
 ### 5.1 CI workflow design

@@ -56,7 +56,7 @@ Test files:
 - `tests/api/products.spec.ts`
 - `tests/api/graphql-validation.spec.ts`
 
-### Storefront UI Automation â€” 11 Unique Test Cases
+### Storefront UI Automation â€” 12 Unique Test Cases
 
 - UI-001: Storefront homepage loading.
 - UI-002: Featured product visibility.
@@ -69,10 +69,11 @@ Test files:
 - UI-009: Cart item removal and empty cart state.
 - UI-010: Required guest checkout email validation.
 - UI-011: Invalid guest checkout email validation.
+- UI-012: Product size selection and variant URL updates.
 
 Test file: `tests/ui/storefront.spec.ts`
 
-Coverage includes storefront navigation, catalog discovery, product details, cart lifecycle interactions, and guest checkout email validation.
+Coverage includes storefront navigation, catalog discovery, product details, cart lifecycle interactions, guest checkout email validation, and product variant selection.
 
 ## Project Structure
 

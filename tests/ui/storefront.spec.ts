@@ -290,3 +290,21 @@ test('UI-011 - rejects an invalid email address during guest checkout', async ({
   await expect(emailInput).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#email-error')).toBeVisible();
 });
+
+test('UI-012 - selects a product size and updates the variant URL', async ({
+  page,
+}) => {
+  await page.goto('/en/default-channel/products/ascii-tee');
+
+  const sizeM = page.getByRole('button', {
+    name: 'Size M',
+    exact: true,
+  });
+
+  await expect(sizeM).toBeVisible();
+  await sizeM.click();
+
+  await expect(sizeM).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/[?&]size=m(?:&|$)/);
+  await expect(page).toHaveURL(/[?&]variant=[^&]+/);
+});
