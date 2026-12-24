@@ -980,3 +980,25 @@ Both experimental runs passed TypeScript validation, API regression tests, and C
 **Decision:** Retain API/UI integration as a separate test category. It validates consistency between backend product data and storefront selection without coupling API and UI retrieval into a single test fixture or repeating the scenario across every UI browser.
 
 **Limitation:** This is product-variant integration coverage, not database integration coverage. Direct PostgreSQL validation and broader API/UI/database workflows remain future work.
+
+### 4.12 GraphQL response extensions support
+
+**Objective:** Improve the GraphQL client's response typing so it represents optional metadata returned by the Saleor GraphQL API.
+
+**Implementation:**
+
+- Extended `GraphQLResponse<TData>` in `src/api/graphql-client.ts`.
+- Added the optional `extensions?: Record<string, unknown>` property.
+- Preserved the existing request execution, response parsing, and error-handling behavior.
+- No changes to existing API or integration test scenarios.
+
+**Validation:**
+
+- TypeScript typecheck: passed.
+- API and integration tests: 42/42 passed locally.
+- GitHub Actions run [51597537932](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51597537932): successful.
+- `git diff --check`: passed after removing an extra trailing blank line.
+
+**Decision:** Retain the optional extensions property to support GraphQL response metadata without introducing unnecessary client abstractions.
+
+**Limitation:** The extensions field is intentionally typed as a generic record. Specific metadata structures, such as query cost, can receive dedicated types if future test scenarios require them.
