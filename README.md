@@ -336,3 +336,20 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 ## Disclaimer
 
 This is an independent QA automation portfolio project using open-source software. Saleor Platform and Saleor Paper are used as applications under test.
+
+## Test Execution Commands
+
+| Command | Purpose |
+|---|---|
+| pnpm run test:api | API tests |
+| pnpm run test:ui:local | Local Edge and Chromium UI tests |
+| pnpm run test:ui:all | All four browser projects |
+| pnpm run test:ui:firefox | Firefox UI tests |
+| pnpm run test:ui:webkit | WebKit UI tests |
+| pnpm run test:integration | Integration tests |
+| pnpm run test:db | Database tests |
+| pnpm run test:connected | Connected API, Chromium, integration and database regression |
+| pnpm run typecheck | TypeScript validation |
+| pnpm run report | Open the Playwright HTML report |
+
+Note: test:ui:all requires all configured browsers and their dependencies. Use test:ui:local for local Edge and Chromium testing. Full cross-browser coverage is also verified through GitHub Actions CI.

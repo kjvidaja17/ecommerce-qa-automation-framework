@@ -12,7 +12,12 @@
     "test:ui:webkit": "playwright test --project=ui-webkit",
     "test:ui:engines": "playwright test --project=ui-chromium --project=ui-firefox --project=ui-webkit",
     "typecheck": "tsc --noEmit",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:integration": "playwright test --project=integration",
+    "test:db": "playwright test --project=db",
+    "test:connected": "playwright test --project=api --project=ui-chromium --project=integration --project=db --workers=1",
+    "test:ui:all": "playwright test --project=ui --project=ui-chromium --project=ui-firefox --project=ui-webkit --workers=1",
+    "test:ui:local": "playwright test --project=ui --project=ui-chromium --workers=1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
