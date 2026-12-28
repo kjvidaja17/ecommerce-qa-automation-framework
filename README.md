@@ -321,10 +321,10 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Milestone 11 completed: Python QA utilities and automated Playwright report analysis.
 - CI verification: 41 API, 1 integration, 2 database, and 39 cross-browser UI executions (83 total executions across 57 unique scenarios).
 
-### Planned Development
+### Project Roadmap
 
-- Milestone 12: Platform and browser compatibility.
-- Milestone 13: AI-assisted QA prototype — deterministic classification and mock-tested AI failure explanations implemented; live API integration deferred.
+- Milestone 12: Platform and browser compatibility — completed.
+- Milestone 13: AI-assisted QA — completed as a payment-free, mock-tested prototype; live API validation deferred.
 - Milestone 14: AI-powered workflow automation using orchestration tools, APIs, and GitHub Actions.
 - Milestone 15: Portfolio documentation, architecture presentation, and final release.
 - Future functional extensions: payment transaction processing, order completion, and expanded customer/order coverage.
@@ -341,7 +341,7 @@ The Python QA analyzer includes an optional AI-assisted failure explanation capa
 - Handles missing credentials and API errors without changing test outcomes.
 - Uses mocked API responses for automated validation.
 
-**Validation:** 25 Python unit tests passed. Existing Playwright analysis reported 66 passed and zero failed.
+**Validation:** 25 Python unit tests passed; Playwright analysis reported 66 passed and zero failed; TypeScript check passed; GitHub Actions run `52297043302` succeeded for commit `927643c`.
 
 **Limitation:** Live API execution has not been performed. No API key, paid API access, or GitHub secret is configured. The AI integration is therefore documented as a tested prototype, not a production-verified service.
 
