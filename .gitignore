@@ -23,3 +23,10 @@ desktop.ini
 # IDE
 .vscode/
 .idea/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Generated Python analysis report
+reports/playwright-analysis.md

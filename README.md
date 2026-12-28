@@ -353,3 +353,15 @@ This is an independent QA automation portfolio project using open-source softwar
 | pnpm run report | Open the Playwright HTML report |
 
 Note: test:ui:all requires all configured browsers and their dependencies. Use test:ui:local for local Edge and Chromium testing. Full cross-browser coverage is also verified through GitHub Actions CI.
+
+### Python QA Utilities
+
+The framework includes a Python-based Playwright JSON report analyzer.
+
+- pnpm test:python — runs the analyzer's unit tests.
+- pnpm analyze:report — analyzes playwright-report.json and generates `reports/playwright-analysis.md`.
+- python scripts/analyze_playwright.py [input.json] [output.md] — supports custom input and output paths.
+
+The analyzer uses Python's standard library and summarizes passed, failed, flaky, skipped, and unknown test outcomes, including project-level results and failure details.
+
+For a complete connected regression report, run pnpm run test:connected before pnpm run analyze:report.

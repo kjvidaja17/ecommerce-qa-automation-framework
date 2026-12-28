@@ -17,7 +17,9 @@
     "test:db": "playwright test --project=db",
     "test:connected": "playwright test --project=api --project=ui-chromium --project=integration --project=db --workers=1",
     "test:ui:all": "playwright test --project=ui --project=ui-chromium --project=ui-firefox --project=ui-webkit --workers=1",
-    "test:ui:local": "playwright test --project=ui --project=ui-chromium --workers=1"
+    "test:ui:local": "playwright test --project=ui --project=ui-chromium --workers=1",
+    "test:python": "python -m unittest discover -s tests/python -v",
+    "analyze:report": "python scripts/analyze_playwright.py"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

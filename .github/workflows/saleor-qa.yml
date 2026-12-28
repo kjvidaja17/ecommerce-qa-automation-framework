@@ -45,6 +45,11 @@ jobs:
         with:
           node-version: 24
 
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
       - name: Apply Storefront pnpm build allowlist
         working-directory: .ci/saleor-storefront
         shell: bash
@@ -247,6 +252,9 @@ jobs:
       - name: Install QA framework dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Run Python analyzer unit tests
+        run: pnpm test:python
+
       - name: Save QA pnpm store
         uses: actions/cache/save@v5
         with:
@@ -295,6 +303,10 @@ jobs:
           CI: true
           SALEOR_STOREFRONT_URL: http://127.0.0.1:3000
 
+      - name: Analyze Playwright results
+        if: always()
+        run: pnpm analyze:report
+
       - name: Capture diagnostics on failure
         if: failure()
         shell: bash
@@ -313,6 +325,7 @@ jobs:
           path: |
             playwright-report/
             playwright-report.json
+            reports/playwright-analysis.md
             test-results/
           if-no-files-found: ignore
           retention-days: 14
