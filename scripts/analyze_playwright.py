@@ -3,6 +3,11 @@ import json
 from collections import Counter
 from pathlib import Path
 
+try:
+    from .failure_classifier import classify_failure
+except ImportError:
+    from failure_classifier import classify_failure
+
 
 def collect_tests(suites):
     for suite in suites:
@@ -21,9 +26,9 @@ def collect_tests(suites):
 def classify(test):
     status = test["status"].lower()
 
-    if status in ("flaky",):
+    if status == "flaky":
         return "flaky"
-    if status in ("skipped",):
+    if status == "skipped":
         return "skipped"
     if status in ("unexpected", "failed"):
         return "failed"
@@ -50,6 +55,8 @@ def analyze(report):
         projects.setdefault(project, Counter())[classify(test)] += 1
 
     failures = []
+    failure_categories = Counter()
+
     for test in tests:
         if classify(test) != "failed":
             continue
@@ -61,11 +68,17 @@ def analyze(report):
                 if message:
                     messages.append(message.strip())
 
+        diagnosis = classify_failure(messages)
+        failure_categories[diagnosis["category"]] += 1
+
         failures.append({
             "project": test["project"],
             "title": test["title"],
             "file": test["file"],
             "errors": messages,
+            "failure_category": diagnosis["category"],
+            "confidence": diagnosis["confidence"],
+            "evidence": diagnosis["evidence"],
         })
 
     return {
@@ -73,6 +86,7 @@ def analyze(report):
         "counts": counts,
         "projects": projects,
         "failures": failures,
+        "failure_categories": failure_categories,
         "root_errors": report.get("errors", []),
     }
 
@@ -91,9 +105,13 @@ def markdown(summary):
     for status in ("passed", "failed", "flaky", "skipped", "unknown"):
         lines.append(f"| {status.title()} | {counts[status]} |")
 
-    lines.extend(["", "## Results by project", "",
-                  "| Project | Passed | Failed | Flaky | Skipped |",
-                  "|---|---:|---:|---:|---:|"])
+    lines.extend([
+        "",
+        "## Results by project",
+        "",
+        "| Project | Passed | Failed | Flaky | Skipped |",
+        "|---|---:|---:|---:|---:|",
+    ])
 
     for project, values in sorted(summary["projects"].items()):
         lines.append(
@@ -101,7 +119,22 @@ def markdown(summary):
             f"| {values['flaky']} | {values['skipped']} |"
         )
 
+    lines.extend([
+        "",
+        "## Failure categories",
+        "",
+        "| Category | Count |",
+        "|---|---:|",
+    ])
+
+    if summary["failure_categories"]:
+        for category, count in sorted(summary["failure_categories"].items()):
+            lines.append(f"| {category.title()} | {count} |")
+    else:
+        lines.append("| None | 0 |")
+
     lines.extend(["", "## Failed tests", ""])
+
     if not summary["failures"]:
         lines.append("No failed tests.")
     else:
@@ -110,14 +143,34 @@ def markdown(summary):
                 f"### {failure['title']} ({failure['project']})"
             )
             lines.append(f"File: `{failure['file']}`")
+            lines.append(
+                f"Category: **{failure['failure_category']}** "
+                f"(confidence: {failure['confidence']})"
+            )
+
+            if failure["evidence"]:
+                lines.append(
+                    "Matched evidence: " + ", ".join(
+                        f"`{item}`" for item in failure["evidence"]
+                    )
+                )
+
             for error in failure["errors"]:
                 lines.extend(["", f"> {error}"])
+
             lines.append("")
 
     if summary["root_errors"]:
         lines.extend(["", "## Report-level errors", ""])
         for error in summary["root_errors"]:
             lines.append(f"- {error.get('message', str(error))}")
+
+    lines.extend([
+        "",
+        "---",
+        "Failure categories are heuristic classifications based on error text, "
+        "not confirmed root causes.",
+    ])
 
     return "\n".join(lines) + "\n"
 
@@ -153,6 +206,7 @@ def main():
     print(f"Total tests: {summary['total']}")
     for status in ("passed", "failed", "flaky", "skipped", "unknown"):
         print(f"{status.title()}: {summary['counts'][status]}")
+    print(f"Failure categories: {dict(summary['failure_categories'])}")
     print(f"Markdown report: {output_path}")
 
 

@@ -1123,3 +1123,46 @@ The local 66-test connected regression report is separate from the CI report. Th
 **Outcome**
 
 The framework now includes a reusable Python QA utility for automated test-result analysis, with unit-test coverage and GitHub Actions integration.
+
+## 4.17 Deterministic Playwright Failure Classification
+
+**Context**
+
+The Python Playwright report analyzer summarized test outcomes and failure messages but did not categorize failures consistently for faster triage.
+
+**Decision**
+
+Introduce a standard-library failure classifier at `scripts/failure_classifier.py` and integrate it into `scripts/analyze_playwright.py`.
+
+The classifier supports these categories:
+
+- Assertion: expected-versus-actual mismatches and assertion errors.
+- Timeout: test and locator timeout messages.
+- Network: connection failures, DNS errors, and network exceptions.
+- Authentication: unauthorized responses and credential-related errors.
+- Database: PostgreSQL, connection-pool, SQLSTATE, and related database errors.
+- Environment: missing configuration, environment variables, and files.
+- Unknown: fallback when no supported pattern matches.
+
+Database patterns receive explicit precedence over authentication patterns to avoid misclassifying PostgreSQL SCRAM errors.
+
+The analyzer adds failure categories, matched pattern evidence, and heuristic confidence to its Markdown output. Confidence is based on the number of matched patterns; it is not a probability or a confirmed root-cause determination.
+
+The classifier is diagnostic only. It does not alter Playwright's original test status or pass/fail result.
+
+**Validation**
+
+- Python unit tests: 14/14 passed.
+- Synthetic analyzer integration: 6/6 failure categories correctly classified.
+- Synthetic report: 6 failed tests correctly analyzed.
+- Existing Playwright report: 66 passed, zero failed.
+- TypeScript typecheck: passed.
+- Git whitespace validation: passed.
+
+**Limitations**
+
+The classifier relies on error-text patterns. Unrecognized messages remain categorized as unknown. AI-assisted explanations, external model integration, and automated remediation are not part of this implementation.
+
+**Outcome**
+
+The framework now provides deterministic failure categorization and evidence-based diagnostic summaries as a foundation for the next AI-assisted QA milestone.

@@ -317,6 +317,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - TypeScript validation.
 - Playwright report and test-result artifact upload.
 - Python Playwright JSON report analyzer with unit tests and CI integration.
+- Deterministic Playwright failure classification across six categories.
 - Milestone 11 completed: Python QA utilities and automated Playwright report analysis.
 - CI verification: 41 API, 1 integration, 2 database, and 39 cross-browser UI executions (83 total executions across 57 unique scenarios).
 
@@ -359,9 +360,13 @@ The framework includes a Python-based Playwright JSON report analyzer.
 
 - pnpm test:python — runs the analyzer's unit tests.
 - pnpm analyze:report — analyzes playwright-report.json and generates `reports/playwright-analysis.md`.
-- python scripts/analyze_playwright.py [input.json] [output.md] — supports custom input and output paths.
+- python scripts/analyze_playwright.py [input.json] --output [output.md] — supports custom input and output paths.
 
 The analyzer uses Python's standard library and summarizes passed, failed, flaky, skipped, and unknown test outcomes, including project-level results and failure details.
+
+Failed tests receive deterministic heuristic classifications: assertion, timeout, network, authentication, database, environment, or unknown. The Markdown report includes the category, matched evidence, and heuristic confidence (low, medium, or high). These classifications are diagnostic suggestions, not confirmed root causes, and do not change Playwright test outcomes.
+
+Validation includes 14 Python unit tests and a synthetic six-failure report covering all six supported categories.
 
 For a complete connected regression report, run pnpm run test:connected before pnpm run analyze:report. The local connected run produced 66 passed executions with zero failures.
 
