@@ -1166,3 +1166,40 @@ The classifier relies on error-text patterns. Unrecognized messages remain categ
 **Outcome**
 
 The framework now provides deterministic failure categorization and evidence-based diagnostic summaries as a foundation for the next AI-assisted QA milestone.
+
+
+## 4.18 AI-Assisted Failure Explanation Prototype
+
+**Context**
+
+Deterministic failure classification provides structured diagnostic evidence. The next improvement is to support optional AI-generated explanations without allowing AI to determine test outcomes.
+
+**Decision**
+
+Implement an optional AI explanation client in `scripts/ai_failure_explainer.py` and integrate it into `scripts/analyze_playwright.py`.
+
+**Implementation**
+
+- Use the OpenAI Responses API with Python standard-library HTTP functionality.
+- Keep AI explanations disabled by default.
+- Limit requests to a configurable maximum of five failures.
+- Sanitize diagnostic inputs before transmission.
+- Set response storage to false in API requests.
+- Handle missing credentials, request failures, and invalid responses gracefully.
+- Keep AI output advisory; deterministic Playwright results remain authoritative.
+
+**Validation**
+
+- Seven AI client unit tests.
+- Four analyzer integration tests.
+- Twenty-five Python tests passed overall.
+- Existing Playwright analysis reported 66 passed and zero failed.
+- API behavior was validated with mocked responses; no live API request was made.
+
+**Limitations**
+
+No OpenAI API key or paid API access is configured. Live model behavior, account access, and actual API responses remain unverified. No GitHub Actions secret or live CI API integration has been enabled.
+
+**Outcome**
+
+The framework now contains a payment-free, mock-tested AI integration prototype. This establishes the implementation foundation for future AI-assisted QA while preserving deterministic test outcomes and avoiding paid API dependencies.

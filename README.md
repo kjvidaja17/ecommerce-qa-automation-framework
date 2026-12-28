@@ -324,10 +324,27 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 ### Planned Development
 
 - Milestone 12: Platform and browser compatibility.
-- Milestone 13: AI-assisted QA, including intelligent test failure analysis.
+- Milestone 13: AI-assisted QA prototype — deterministic classification and mock-tested AI failure explanations implemented; live API integration deferred.
 - Milestone 14: AI-powered workflow automation using orchestration tools, APIs, and GitHub Actions.
 - Milestone 15: Portfolio documentation, architecture presentation, and final release.
 - Future functional extensions: payment transaction processing, order completion, and expanded customer/order coverage.
+
+### AI Failure Explanation Prototype
+
+The Python QA analyzer includes an optional AI-assisted failure explanation capability.
+
+- Uses the OpenAI Responses API through Python standard-library HTTP support.
+- Sends limited, sanitized diagnostic information.
+- Supports configurable model selection.
+- Keeps AI explanations disabled by default.
+- Limits the number of failures submitted for explanation.
+- Handles missing credentials and API errors without changing test outcomes.
+- Uses mocked API responses for automated validation.
+
+**Validation:** 25 Python unit tests passed. Existing Playwright analysis reported 66 passed and zero failed.
+
+**Limitation:** Live API execution has not been performed. No API key, paid API access, or GitHub secret is configured. The AI integration is therefore documented as a tested prototype, not a production-verified service.
+
 ## Engineering Documentation
 
 - [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) â€” application setup, configuration, and test execution.

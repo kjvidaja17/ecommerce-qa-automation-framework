@@ -5,8 +5,10 @@ from pathlib import Path
 
 try:
     from .failure_classifier import classify_failure
+    from .ai_failure_explainer import explain_failure
 except ImportError:
     from failure_classifier import classify_failure
+    from ai_failure_explainer import explain_failure
 
 
 def collect_tests(suites):
@@ -45,7 +47,7 @@ def classify(test):
     return "unknown"
 
 
-def analyze(report):
+def analyze(report, ai_explanations=False, max_ai_explanations=5, explainer=None):
     tests = list(collect_tests(report.get("suites", [])))
     counts = Counter(classify(test) for test in tests)
     projects = {}
@@ -81,7 +83,7 @@ def analyze(report):
             "evidence": diagnosis["evidence"],
         })
 
-    return {
+    summary = {
         "total": len(tests),
         "counts": counts,
         "projects": projects,
@@ -89,6 +91,29 @@ def analyze(report):
         "failure_categories": failure_categories,
         "root_errors": report.get("errors", []),
     }
+
+    if ai_explanations:
+        explain = explainer or explain_failure
+
+        for index, failure in enumerate(failures):
+            if index >= max_ai_explanations:
+                failure["ai_explanation"] = {
+                    "status": "skipped",
+                    "reason": "Maximum AI explanation limit reached.",
+                    "explanation": "",
+                }
+                continue
+
+            try:
+                failure["ai_explanation"] = explain(failure)
+            except Exception:
+                failure["ai_explanation"] = {
+                    "status": "error",
+                    "reason": "AI explanation failed unexpectedly.",
+                    "explanation": "",
+                }
+
+    return summary
 
 
 def markdown(summary):
@@ -158,6 +183,17 @@ def markdown(summary):
             for error in failure["errors"]:
                 lines.extend(["", f"> {error}"])
 
+            ai_result = failure.get("ai_explanation")
+            if ai_result:
+                lines.extend(["", "**AI-assisted explanation:**"])
+                if ai_result["status"] == "success":
+                    lines.append(ai_result["explanation"])
+                else:
+                    lines.append(
+                        f"Not available ({ai_result['status']}): "
+                        f"{ai_result['reason']}"
+                    )
+
             lines.append("")
 
     if summary["root_errors"]:
@@ -190,14 +226,28 @@ def main():
         default="reports/playwright-analysis.md",
         help="Markdown report output path",
     )
+    parser.add_argument(
+        "--ai-explanations",
+        action="store_true",
+        help="Request advisory AI explanations for failed tests.",
+    )
+    parser.add_argument(
+        "--max-ai-explanations",
+        type=int,
+        default=5,
+        help="Maximum failures to send for AI explanations (default: 5).",
+    )
     args = parser.parse_args()
+
+    if args.max_ai_explanations < 0:
+        parser.error("--max-ai-explanations cannot be negative")
 
     report_path = Path(args.report)
     if not report_path.is_file():
         parser.error(f"Report file not found: {report_path}")
 
     report = json.loads(report_path.read_text(encoding="utf-8-sig"))
-    summary = analyze(report)
+    summary = analyze(report, ai_explanations=args.ai_explanations, max_ai_explanations=args.max_ai_explanations)
 
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -207,6 +257,12 @@ def main():
     for status in ("passed", "failed", "flaky", "skipped", "unknown"):
         print(f"{status.title()}: {summary['counts'][status]}")
     print(f"Failure categories: {dict(summary['failure_categories'])}")
+    if args.ai_explanations:
+        ai_statuses = Counter(
+            item.get("ai_explanation", {}).get("status", "not_requested")
+            for item in summary["failures"]
+        )
+        print(f"AI explanation statuses: {dict(ai_statuses)}")
     print(f"Markdown report: {output_path}")
 
 
