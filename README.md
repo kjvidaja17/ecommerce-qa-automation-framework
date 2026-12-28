@@ -288,7 +288,7 @@ The 83-execution result below is the previously verified Milestone 8 CI baseline
 | TypeScript typecheck | Passed |
 
 The workflow completed 41 API, 1 API/UI integration, 2 PostgreSQL database, and 39 cross-browser UI test executions. This represents 83 test executions across 57 unique scenarios.
-The latest successful full CI verification is [CI run 51607491929](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/51607491929).
+The latest successful CI verification is [CI run 52273458271](https://github.com/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/52273458271).
 
 Playwright HTML reports and test results are uploaded as GitHub Actions artifacts and retained for 14 days.
 
@@ -316,18 +316,16 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - Read-only PostgreSQL database automation and API/database product-variant validation.
 - TypeScript validation.
 - Playwright report and test-result artifact upload.
+- Python Playwright JSON report analyzer with unit tests and CI integration.
 - CI verification: 41 API, 1 integration, 2 database, and 39 cross-browser UI executions (83 total executions across 57 unique scenarios).
 
 ### Planned Development
 
-- Additional product variant and attribute coverage.
-- Order completion and payment transaction automation.
-- Customer and order API coverage.
-- Integrated API, UI, and database end-to-end testing.
-- Windows Edge CI compatibility testing.
-- Native macOS Safari compatibility validation.
-- Python utilities and supporting test scripts.
-- AI-assisted test design, analysis, and QA workflows.
+- Milestone 12: Platform and browser compatibility.
+- Milestone 13: AI-assisted QA, including intelligent test failure analysis.
+- Milestone 14: AI-powered workflow automation using orchestration tools, APIs, and GitHub Actions.
+- Milestone 15: Portfolio documentation, architecture presentation, and final release.
+- Future functional extensions: payment transaction processing, order completion, and expanded customer/order coverage.
 ## Engineering Documentation
 
 - [Local Environment Setup](docs/LOCAL-ENVIRONMENT-SETUP.md) â€” application setup, configuration, and test execution.
@@ -364,4 +362,6 @@ The framework includes a Python-based Playwright JSON report analyzer.
 
 The analyzer uses Python's standard library and summarizes passed, failed, flaky, skipped, and unknown test outcomes, including project-level results and failure details.
 
-For a complete connected regression report, run pnpm run test:connected before pnpm run analyze:report.
+For a complete connected regression report, run pnpm run test:connected before pnpm run analyze:report. The local connected run produced 66 passed executions with zero failures.
+
+CI currently analyzes the final generated Playwright JSON report from the cross-browser UI test step; it does not aggregate results from every separate CI test step.

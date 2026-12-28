@@ -1080,3 +1080,46 @@ API-042 also verifies payment gateway initialization. This does not constitute p
 **Outcome**
 
 The framework now has focused API coverage for key guest checkout operations without expanding into redundant scenarios. The expanded suite passed the full cross-browser Saleor QA CI workflow (run `51621941067`).
+
+## 4.16 Python Playwright JSON Report Analyzer
+
+**Context**
+
+The framework generated Playwright JSON reports but did not have a dedicated utility for summarizing test outcomes and identifying failures across projects.
+
+**Decision**
+
+Introduce a Python-based report analyzer at `scripts/analyze_playwright.py`, using the Python standard library without additional third-party dependencies.
+
+The analyzer:
+- Recursively collects test results from Playwright JSON reports.
+- Classifies passed, failed, flaky, skipped, and unknown outcomes.
+- Summarizes results by project.
+- Extracts failure messages and root-level errors.
+- Generates a Markdown report at `reports/playwright-analysis.md`.
+
+Three Python unit tests validate outcome classification, project-level counting, and failure-message reporting.
+
+The package scripts are:
+- `pnpm test:python` — execute Python analyzer unit tests.
+- `pnpm analyze:report` — generate the Markdown analysis report.
+
+GitHub Actions configures Python 3.12, executes the Python unit tests, analyzes the generated Playwright report, and uploads the Markdown analysis as an artifact.
+
+**Validation**
+
+- Python unit tests: 3/3 passed.
+- TypeScript typecheck: passed.
+- Local connected regression: 66/66 passed across API, Chromium UI, integration, and database projects.
+- Analyzer output: 66 passed, zero failed, zero flaky, zero skipped, zero unknown.
+- Git whitespace validation: passed.
+- Commit `7c9b3f1` pushed to `main`.
+- GitHub Actions run `52273458271`: success.
+
+**Limitation**
+
+The local 66-test connected regression report is separate from the CI report. The CI analyzer currently analyzes the final generated Playwright JSON report from the cross-browser UI test step; it does not aggregate all API, database, integration, and browser test executions.
+
+**Outcome**
+
+The framework now includes a reusable Python QA utility for automated test-result analysis, with unit-test coverage and GitHub Actions integration.
