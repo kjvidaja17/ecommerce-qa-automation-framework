@@ -317,6 +317,7 @@ The CI workflow validates Chromium, Firefox, and WebKit on Ubuntu. It does not c
 - TypeScript validation.
 - Playwright report and test-result artifact upload.
 - Python Playwright JSON report analyzer with unit tests and CI integration.
+- Milestone 11 completed: Python QA utilities and automated Playwright report analysis.
 - CI verification: 41 API, 1 integration, 2 database, and 39 cross-browser UI executions (83 total executions across 57 unique scenarios).
 
 ### Planned Development
