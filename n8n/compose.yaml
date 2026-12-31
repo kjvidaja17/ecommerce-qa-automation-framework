@@ -1,0 +1,50 @@
+services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    container_name: qa-orchestrator-n8n
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:5678:5678"
+
+    environment:
+      TZ: Asia/Manila
+      GENERIC_TIMEZONE: Asia/Manila
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_SECURE_COOKIE: "true"
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  qa-analysis:
+    build:
+      context: ./qa-analysis-service
+    container_name: qa-analysis-service
+    restart: unless-stopped
+
+    volumes:
+      - "../:/qa-framework:ro"
+
+    expose:
+      - "8000"
+
+  qa-history:
+    build:
+      context: ./qa-history-service
+    container_name: qa-history-service
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8001:8001"
+
+    volumes:
+      - qa_history_data:/data
+
+    expose:
+      - "8001"
+
+volumes:
+  n8n_data:
+    name: qa-orchestrator-n8n-data
+  qa_history_data:
+    name: qa-orchestrator-qa-history

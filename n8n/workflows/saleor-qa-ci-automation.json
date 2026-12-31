@@ -1,0 +1,844 @@
+{
+  "name": "Saleor QA CI Automation & Failure Intelligence",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "id": "0a121d52-d481-4959-98df-e01ca4a802c9",
+      "name": "Trigger - Manual QA Execution"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/kjvidaja17/ecommerce-qa-automation-framework/actions/runs?per_page=3",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "db052435-ef6c-4a6a-ae1d-c38e84ac0d51",
+      "name": "GitHub - List Workflow Runs",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZvjL5kGxbmLLa5Mg",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "workflow_runs",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "5ef7544e-9df9-4b12-8e99-74812c8e3173",
+      "name": "Process - Split Workflow Runs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a120af3c-8fbd-4895-aab2-1843859289c1",
+              "leftValue": "={{ $json.workflow_runs.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "eb73538a-4fe5-4fea-9c29-58eb20b02aba",
+      "name": "Filter - Completed CI Runs"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/kjvidaja17/ecommerce-qa-automation-framework/actions/runs/{{ $json.workflow_runs.id }}/artifacts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        432
+      ],
+      "id": "20989224-fd1b-413d-a388-389795642684",
+      "name": "GitHub - Get Run Artifacts",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZvjL5kGxbmLLa5Mg",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.artifacts[0].archive_download_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        432
+      ],
+      "id": "51e6dfba-feaf-4ca8-8dc2-1651362e7b5a",
+      "name": "GitHub - Download Artifacts",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZvjL5kGxbmLLa5Mg",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "outputPrefix": "extracted_"
+      },
+      "type": "n8n-nodes-base.compression",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        432
+      ],
+      "id": "d1e470e3-c621-4321-b299-ab2b473ed01f",
+      "name": "Process - Extract Test Reports"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst runs = [];\nconst githubRunIds = [];\n\nconst combinedReport = {\n  suites: [],\n  errors: []\n};\n\nfor (let i = 0; i < items.length; i++) {\n  const item = items[i];\n  const binary = item.binary || {};\n\n  const githubRunId = item.json?.artifacts?.[0]?.workflow_run?.id;\n\n  if (!githubRunId) {\n    throw new Error(`GitHub run ID missing from item ${i + 1}`);\n  }\n\n  const jsonFile = Object.keys(binary).find(\n    key => binary[key].fileName === 'playwright-report.json'\n  );\n\n  if (!jsonFile) {\n    throw new Error(`JSON report missing from item ${i + 1}`);\n  }\n\n  const buffer = await this.helpers.getBinaryDataBuffer(i, jsonFile);\n  const report = JSON.parse(buffer.toString('utf8'));\n\n  if (!report.stats) {\n    throw new Error(`Statistics missing from report ${i + 1}`);\n  }\n\n  githubRunIds.push(String(githubRunId));\n\n  runs.push({\n    githubRunId: String(githubRunId),\n    runIndex: i + 1,\n    passed: report.stats.expected || 0,\n    failed: report.stats.unexpected || 0,\n    skipped: report.stats.skipped || 0,\n    flaky: report.stats.flaky || 0,\n    durationMs: report.stats.duration || 0,\n    suiteCount: report.suites?.length || 0,\n    errorCount: report.errors?.length || 0\n  });\n\n  combinedReport.suites.push(...(report.suites || []));\n  combinedReport.errors.push(...(report.errors || []));\n}\n\nconst totals = runs.reduce((sum, run) => {\n  sum.passed += run.passed;\n  sum.failed += run.failed;\n  sum.skipped += run.skipped;\n  sum.flaky += run.flaky;\n  return sum;\n}, {\n  passed: 0,\n  failed: 0,\n  skipped: 0,\n  flaky: 0\n});\n\nconst totalTests =\n  totals.passed + totals.failed + totals.skipped;\n\nreturn [{\n  json: {\n    reportType: 'consolidated-qa-summary',\n    runsAnalyzed: runs.length,\n    githubRunIds,\n    overallStatus: totals.failed === 0 ? 'PASS' : 'FAIL',\n    totalTests,\n    totals,\n    runs,\n    report: combinedReport\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        624
+      ],
+      "id": "e6ce6fa4-ce56-4b89-a16e-e902e3b99820",
+      "name": "Process - Consolidate Playwright Reports"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://qa-analysis:8000/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    report: $json.report,\n    ai_explanations: false,\n    max_ai_explanations: 5\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        624
+      ],
+      "id": "c9b21731-fb62-40cf-a0a6-1f4d1ad1c70f",
+      "name": "Python - Analyze QA Failures"
+    },
+    {
+      "parameters": {
+        "jsCode": "const analysis = $input.first().json;\nconst original = $('Process - Consolidate Playwright Reports').first().json;\n\nconst pythonFailed = analysis.summary?.counts?.failed || 0;\nconst playwrightFailed = original.totals?.failed || 0;\n\nconst overallStatus =\n  playwrightFailed > 0 || pythonFailed > 0 ? 'FAIL' : 'PASS';\n\nreturn [{\n  json: {\n    workflow: 'Saleor QA CI Automation & Failure Intelligence',\n    overallStatus,\n    reportType: original.reportType,\n    runsAnalyzed: original.runsAnalyzed,\n    githubRunIds: original.githubRunIds,\n    totalTests: original.totalTests,\n    totals: original.totals,\n    runs: original.runs,\n\n    pythonAnalysis: {\n      status: analysis.status,\n      summary: analysis.summary,\n      markdown: analysis.markdown\n    },\n\n    analysisStatus: analysis.status === 'success'\n      ? 'COMPLETED'\n      : 'FAILED'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        624
+      ],
+      "id": "9eb4d619-e399-4ac0-a26d-9cef9a2ae6cc",
+      "name": "Process - Build QA Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://qa-history:8001/runs",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  workflow: $json.workflow,\n  overallStatus: $json.overallStatus,\n  totalTests: $json.totalTests,\n  totals: $json.totals,\n  failureCategories: $json.pythonAnalysis?.summary?.failure_categories || {},\n  analysisStatus: $json.analysisStatus,\n  githubRunIds: $json.githubRunIds\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        624
+      ],
+      "id": "be539285-5ea7-4ac3-9aaf-8fca5c12b06b",
+      "name": "History - Store QA Run"
+    },
+    {
+      "parameters": {
+        "jsCode": "const stored = $input.first().json;\nconst result = $('Process - Build QA Result').first().json;\n\nreturn [{\n  json: {\n    ...result,\n    historyStorage: {\n      status: stored.status || 'stored',\n      message: stored.message || 'History storage response received',\n      id: stored.id || null\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        624
+      ],
+      "id": "02dbeda2-8077-47cf-b0b7-d2b3c1cf192c",
+      "name": "Process - Finalize QA Result"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn [{\n  json: {\n    report: {\n      suites: [{\n        title: 'Synthetic Failure Tests',\n        specs: [\n          {\n            title: 'Assertion failure',\n            file: 'tests/assertion.spec.ts',\n            tests: [{\n              projectName: 'ui-chromium',\n              status: 'unexpected',\n              results: [{\n                status: 'failed',\n                errors: [{\n                  message: 'Expected 100 but received 90'\n                }]\n              }]\n            }]\n          },\n          {\n            title: 'Timeout failure',\n            file: 'tests/timeout.spec.ts',\n            tests: [{\n              projectName: 'ui-firefox',\n              status: 'unexpected',\n              results: [{\n                status: 'failed',\n                errors: [{\n                  message: 'Test timeout of 30000ms exceeded'\n                }]\n              }]\n            }]\n          },\n          {\n            title: 'Network failure',\n            file: 'tests/network.spec.ts',\n            tests: [{\n              projectName: 'ui-webkit',\n              status: 'unexpected',\n              results: [{\n                status: 'failed',\n                errors: [{\n                  message: 'net::ERR_CONNECTION_REFUSED'\n                }]\n              }]\n            }]\n          }\n        ]\n      }],\n      errors: []\n    },\n    ai_explanations: false,\n    max_ai_explanations: 5\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        992
+      ],
+      "id": "4ae5fe4c-6f92-4fe8-810e-00be0f36a705",
+      "name": "Test - Generate Synthetic Failures"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://qa-analysis:8000/analyze",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  report: $json.report,\n  ai_explanations: false,\n  max_ai_explanations: 5\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        992
+      ],
+      "id": "2ab0e99c-6e01-4b6e-bb06-5667356be72f",
+      "name": "Test - Analyze Synthetic Failures"
+    },
+    {
+      "parameters": {
+        "jsCode": "const analysis = $input.first().json;\n\nconst failed = analysis.summary?.counts?.failed || 0;\n\nreturn [{\n  json: {\n    workflow: 'Saleor QA Synthetic Failure Test',\n    overallStatus: failed > 0 ? 'FAIL' : 'PASS',\n    analysisStatus: analysis.status === 'success'\n      ? 'COMPLETED'\n      : 'FAILED',\n    totalTests: analysis.summary?.total || 0,\n    failedTests: failed,\n    failureCategories: analysis.summary?.failure_categories || {},\n    rootErrors: analysis.summary?.root_errors || [],\n    markdown: analysis.markdown\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        992
+      ],
+      "id": "a88680d3-c397-4da9-b640-86f089332287",
+      "name": "Test - Build Synthetic QA Result"
+    },
+    {
+      "parameters": {
+        "url": "http://qa-history:8001/processed-runs",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        80
+      ],
+      "id": "90982f96-33a9-4309-813f-9be84453519d",
+      "name": "History - Get Processed Runs"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d1a4a217-5061-4ba3-89ce-a0f8e42be94c",
+      "name": "Process - Merge Runs and History"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d14962f4-76f8-4446-88bb-1ec903162cff",
+              "leftValue": "={{ $json.githubRunIds.some(id => String(id) === String($json.workflow_runs.id)) }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        0,
+        352
+      ],
+      "id": "155cbf96-76a6-4997-8dd2-f97958ec3577",
+      "name": "Filter - Exclude Processed Runs"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -80
+      ],
+      "id": "a52ebebe-6a91-4781-bb41-fa1c941ad753",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/kjvidaja17/ecommerce-qa-automation-framework/issues",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"title\": \"[QA Automation] CI failure — Run ID {{ $json.workflow_runs.id }}\",\n  \"body\": \"## Automated CI Failure\\n\\n**Workflow:** {{ $json.workflow_runs.name }}\\n\\n**Run ID:** {{ $json.workflow_runs.id }}\\n\\n**Branch:** {{ $json.workflow_runs.head_branch }}\\n\\n**Commit:** {{ $json.workflow_runs.head_sha }}\\n\\n**Conclusion:** {{ $json.workflow_runs.conclusion }}\\n\\n**Run details:** {{ $json.workflow_runs.html_url }}\\n\\nThis issue was automatically generated by the Saleor QA CI Automation workflow.\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        208
+      ],
+      "id": "c17b564d-e74e-4024-82e0-62ef506f1e6b",
+      "name": "GitHub - Create Failure Issue",
+      "credentials": {
+        "githubApi": {
+          "id": "lERVOm6vqL3VkNiT",
+          "name": "GitHub QA Issue Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/repos/kjvidaja17/ecommerce-qa-automation-framework/issues?per_page=1",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        1248
+      ],
+      "id": "561dae96-2cb7-4e89-a59d-b0c6f0b18af4",
+      "name": "GitHub - Verify Issue Permissions",
+      "credentials": {
+        "githubApi": {
+          "id": "lERVOm6vqL3VkNiT",
+          "name": "GitHub QA Issue Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d95b78b0-31e4-4b68-b3c7-e96938b492cb",
+              "leftValue": "={{ $json.workflow_runs.conclusion }}",
+              "rightValue": "failure",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        272
+      ],
+      "id": "efe50bd2-c444-4474-9ff8-395fc0ef0e31",
+      "name": "Filter - Failed CI Runs"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/search/issues?q=repo%3Akjvidaja17%2Fecommerce-qa-automation-framework%20is%3Aissue%20%22Run%20ID%20{{ $json.workflow_runs.id }}%22",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        352
+      ],
+      "id": "4d664b98-ba53-4e15-b3e0-92481acfa6fb",
+      "name": "GitHub - Check Existing Failure Issue",
+      "credentials": {
+        "githubApi": {
+          "id": "lERVOm6vqL3VkNiT",
+          "name": "GitHub QA Issue Automation"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        208
+      ],
+      "id": "b66781f6-88e3-4e5f-af8b-90e901fb2ba6",
+      "name": "Merge - CI Run and Existing Issue"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "36db1500-7a6b-45c7-a5b9-ae14dd5ee745",
+              "leftValue": "={{ $json.body.total_count }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        272
+      ],
+      "id": "0310bafd-7f60-4cf8-bd30-5cb8b44394eb",
+      "name": "IF - No Existing Failure Issue"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger - Manual QA Execution": {
+      "main": [
+        [
+          {
+            "node": "History - Get Processed Runs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "GitHub - List Workflow Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub - List Workflow Runs": {
+      "main": [
+        [
+          {
+            "node": "Process - Merge Runs and History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process - Split Workflow Runs": {
+      "main": [
+        [
+          {
+            "node": "Filter - Completed CI Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter - Completed CI Runs": {
+      "main": [
+        [
+          {
+            "node": "Filter - Exclude Processed Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub - Get Run Artifacts": {
+      "main": [
+        [
+          {
+            "node": "GitHub - Download Artifacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub - Download Artifacts": {
+      "main": [
+        [
+          {
+            "node": "Process - Extract Test Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process - Extract Test Reports": {
+      "main": [
+        [
+          {
+            "node": "Process - Consolidate Playwright Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process - Consolidate Playwright Reports": {
+      "main": [
+        [
+          {
+            "node": "Python - Analyze QA Failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Python - Analyze QA Failures": {
+      "main": [
+        [
+          {
+            "node": "Process - Build QA Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process - Build QA Result": {
+      "main": [
+        [
+          {
+            "node": "History - Store QA Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "History - Store QA Run": {
+      "main": [
+        [
+          {
+            "node": "Process - Finalize QA Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test - Generate Synthetic Failures": {
+      "main": [
+        [
+          {
+            "node": "Test - Analyze Synthetic Failures",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test - Analyze Synthetic Failures": {
+      "main": [
+        [
+          {
+            "node": "Test - Build Synthetic QA Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "History - Get Processed Runs": {
+      "main": [
+        [
+          {
+            "node": "Process - Merge Runs and History",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Process - Merge Runs and History": {
+      "main": [
+        [
+          {
+            "node": "Process - Split Workflow Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter - Exclude Processed Runs": {
+      "main": [
+        [
+          {
+            "node": "GitHub - Get Run Artifacts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Filter - Failed CI Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test - Build Synthetic QA Result": {
+      "main": [
+        []
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "GitHub - List Workflow Runs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "History - Get Processed Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter - Failed CI Runs": {
+      "main": [
+        [
+          {
+            "node": "GitHub - Check Existing Failure Issue",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge - CI Run and Existing Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub - Check Existing Failure Issue": {
+      "main": [
+        [
+          {
+            "node": "Merge - CI Run and Existing Issue",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge - CI Run and Existing Issue": {
+      "main": [
+        [
+          {
+            "node": "IF - No Existing Failure Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - No Existing Failure Issue": {
+      "main": [
+        [
+          {
+            "node": "GitHub - Create Failure Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "79a456e6-678a-49ec-a273-44fbd95ec18b",
+  "meta": {
+    "instanceId": "88470025cf39cefadb9f61f475c8c7d1845c05773c0ac3de5631a33d6fa6a1a6"
+  },
+  "nodeGroups": [],
+  "id": "MFMJ5pqUSD0HU8uD",
+  "tags": []
+}

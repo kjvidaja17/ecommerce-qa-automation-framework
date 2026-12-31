@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saleor QA | Historical Dashboard</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #141c30;
+  --panel2: #19243b;
+  --border: #26344e;
+  --text: #edf3ff;
+  --muted: #91a1bd;
+  --blue: #68a5ff;
+  --green: #35d49a;
+  --red: #ff6b78;
+  --yellow: #f6c66a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+.container { max-width: 1440px; margin: auto; padding: 32px 26px; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+.eyebrow { color: var(--blue); font-size: 12px; letter-spacing: 2px; font-weight: 700; }
+h1 { margin: 8px 0; font-size: 29px; }
+.subtitle { color: var(--muted); font-size: 14px; }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 10px 14px;
+  border-radius: 30px;
+  color: var(--green);
+  font-size: 12px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.toolbar { display: flex; align-items: center; gap: 14px; }
+button {
+  cursor: pointer;
+  background: #243d66;
+  border: 1px solid #385a8b;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+button:hover { background: #31517f; }
+#updated { color: var(--muted); font-size: 12px; }
+.grid { display: grid; gap: 16px; }
+.kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 21px;
+  min-width: 0;
+}
+.kpi-label { color: var(--muted); font-size: 13px; }
+.kpi-value { font-size: 32px; font-weight: 750; margin: 13px 0 6px; }
+.kpi-note { font-size: 12px; color: var(--muted); }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.yellow { color: var(--yellow); }
+.middle { grid-template-columns: 1.6fr 1fr; margin-bottom: 18px; }
+.panel-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 18px; }
+h2 { margin: 0; font-size: 16px; }
+.panel-note { color: var(--muted); font-size: 12px; }
+.chart-wrap { height: 260px; position: relative; }
+canvas { width: 100%; height: 100%; display: block; }
+.legend { display: flex; gap: 18px; color: var(--muted); font-size: 12px; margin-top: 12px; }
+.legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 7px; background: var(--green); }
+.legend .failed::before { background: var(--red); }
+.categories { display: flex; flex-direction: column; gap: 19px; }
+.category-row { display: grid; grid-template-columns: 100px 1fr 30px; gap: 10px; align-items: center; font-size: 12px; }
+.category-name { color: var(--muted); text-transform: capitalize; }
+.track { height: 9px; border-radius: 10px; background: #26334a; overflow: hidden; }
+.fill { height: 100%; border-radius: 10px; background: var(--blue); }
+.category-count { text-align: right; }
+.bottom { margin-bottom: 18px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 500; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+td { padding: 14px 10px; border-bottom: 1px solid #202d43; }
+tr:last-child td { border-bottom: 0; }
+.pill { padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.pass { color: var(--green); background: #153b35; }
+.fail { color: var(--red); background: #482630; }
+.empty { color: var(--muted); padding: 22px 0; text-align: center; }
+footer { color: var(--muted); text-align: center; font-size: 11px; padding: 18px; }
+#error { color: var(--red); font-size: 13px; margin-bottom: 14px; }
+@media(max-width:900px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .middle { grid-template-columns: 1fr; }
+}
+@media(max-width:520px) {
+  .container { padding: 20px 13px; }
+  h1 { font-size: 23px; }
+  .kpis { gap: 9px; }
+  .panel { padding: 15px; }
+  .kpi-value { font-size: 25px; }
+  table { font-size: 11px; }
+  th,td { padding: 10px 5px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="eyebrow">QUALITY ENGINEERING / OBSERVABILITY</div>
+      <h1>Saleor QA Dashboard</h1>
+      <div class="subtitle">Historical Playwright execution monitoring and failure intelligence</div>
+    </div>
+    <div class="toolbar">
+      <span id="updated">Loading data...</span>
+      <button onclick="refreshDashboard()">Refresh</button>
+    </div>
+  </header>
+
+  <div id="error"></div>
+
+  <section class="grid kpis">
+    <div class="panel">
+      <div class="kpi-label">Total QA Runs</div>
+      <div class="kpi-value blue" id="totalRuns">—</div>
+      <div class="kpi-note">Recorded executions</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Total Tests</div>
+      <div class="kpi-value" id="totalTests">—</div>
+      <div class="kpi-note">Across all recorded runs</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Pass Rate</div>
+      <div class="kpi-value green" id="passRate">—</div>
+      <div class="kpi-note">Successful QA runs</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Failed Tests</div>
+      <div class="kpi-value red" id="failedTests">—</div>
+      <div class="kpi-note">Across historical executions</div>
+    </div>
+  </section>
+
+  <section class="grid kpis">
+    <div class="panel">
+      <div class="kpi-label">Passed Tests</div>
+      <div class="kpi-value green" id="passedTests">—</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Flaky Tests</div>
+      <div class="kpi-value yellow" id="flakyTests">—</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Skipped Tests</div>
+      <div class="kpi-value" id="skippedTests">—</div>
+    </div>
+    <div class="panel">
+      <div class="kpi-label">Failed QA Runs</div>
+      <div class="kpi-value red" id="failedRuns">—</div>
+    </div>
+  </section>
+
+  <section class="grid middle">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Daily Execution Trends</h2>
+        <span class="panel-note">Tests passed vs failed</span>
+      </div>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      <div class="legend"><span>Passed</span><span class="failed">Failed</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Failure Categories</h2>
+        <span class="panel-note">Historical classification</span>
+      </div>
+      <div id="categories" class="categories">
+        <div class="empty">No failure categories recorded.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel bottom">
+    <div class="panel-head">
+      <h2>Recent QA Executions</h2>
+      <span class="panel-note">Latest 100 recorded runs available</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Date</th>
+            <th>Workflow</th>
+            <th>Status</th>
+            <th>Tests</th>
+            <th>Passed</th>
+            <th>Failed</th>
+          </tr>
+        </thead>
+        <tbody id="recentRuns">
+          <tr><td colspan="7" class="empty">Loading executions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <footer>Saleor QA Automation Framework · Historical QA Monitoring · Local dashboard</footer>
+</div>
+
+<script>
+const number = value => Number(value || 0).toLocaleString();
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+}[c]));
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+async function fetchJSON(path) {
+  const response = await fetch(path, {cache:'no-store'});
+  if (!response.ok) throw new Error(path + ' returned HTTP ' + response.status);
+  return response.json();
+}
+
+function drawTrends(trends) {
+  const canvas = document.getElementById('trendChart');
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.max(300, rect.width * ratio);
+  canvas.height = Math.max(200, rect.height * ratio);
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+
+  const width = canvas.width / ratio;
+  const height = canvas.height / ratio;
+  const left = 43, right = 12, top = 15, bottom = 34;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.font = '11px Segoe UI, Arial';
+  ctx.fillStyle = '#91a1bd';
+  ctx.strokeStyle = '#26344e';
+  ctx.lineWidth = 1;
+
+  if (!trends.length) {
+    ctx.textAlign = 'center';
+    ctx.fillText('No historical trend data yet', width / 2, height / 2);
+    return;
+  }
+
+  const maxValue = Math.max(1, ...trends.map(x =>
+    Number(x.passed || 0) + Number(x.failed || 0)
+  ));
+  const step = maxValue / 4;
+
+  for (let i = 0; i <= 4; i++) {
+    const y = top + plotH - (i / 4) * plotH;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - right, y);
+    ctx.stroke();
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(step * i), left - 8, y + 4);
+  }
+
+  const slot = plotW / trends.length;
+  const barWidth = Math.min(38, slot * 0.55);
+
+  trends.forEach((item, index) => {
+    const x = left + slot * index + slot / 2;
+    const passed = Number(item.passed || 0);
+    const failed = Number(item.failed || 0);
+    const passHeight = passed / maxValue * plotH;
+    const failHeight = failed / maxValue * plotH;
+
+    ctx.fillStyle = '#35d49a';
+    ctx.fillRect(x - barWidth / 2, top + plotH - passHeight, barWidth, passHeight);
+
+    if (failed > 0) {
+      ctx.fillStyle = '#ff6b78';
+      ctx.fillRect(x - barWidth / 2, top + plotH - passHeight - failHeight, barWidth, failHeight);
+    }
+
+    ctx.fillStyle = '#91a1bd';
+    ctx.textAlign = 'center';
+    const date = String(item.date || '');
+    ctx.fillText(date.slice(5), x, height - 10);
+  });
+}
+
+function drawCategories(runs) {
+  const totals = {};
+  runs.forEach(run => {
+    let categories = run.failure_categories || {};
+    if (typeof categories === 'string') {
+      try { categories = JSON.parse(categories); } catch { categories = {}; }
+    }
+    Object.entries(categories).forEach(([key, value]) => {
+      totals[key] = (totals[key] || 0) + Number(value || 0);
+    });
+  });
+
+  const entries = Object.entries(totals).filter(([,v]) => v > 0);
+  const target = document.getElementById('categories');
+
+  if (!entries.length) {
+    target.innerHTML = '<div class="empty">No failure categories recorded. Your recorded runs are currently passing.</div>';
+    return;
+  }
+
+  const max = Math.max(...entries.map(([,v]) => v));
+  target.innerHTML = entries
+    .sort((a,b) => b[1] - a[1])
+    .map(([name,value]) => `
+      <div class="category-row">
+        <div class="category-name">${escapeHtml(name)}</div>
+        <div class="track"><div class="fill" style="width:${value/max*100}%"></div></div>
+        <div class="category-count">${number(value)}</div>
+      </div>
+    `).join('');
+}
+
+function drawRecentRuns(runs) {
+  const target = document.getElementById('recentRuns');
+
+  if (!runs.length) {
+    target.innerHTML = '<tr><td colspan="7" class="empty">No QA executions recorded yet.</td></tr>';
+    return;
+  }
+
+  target.innerHTML = runs.slice(0, 15).map(run => {
+    const status = String(run.overall_status || 'UNKNOWN').toUpperCase();
+    const date = String(run.recorded_at || '').replace('T', ' ');
+    return `
+      <tr>
+        <td>#${escapeHtml(run.id)}</td>
+        <td>${escapeHtml(date)}</td>
+        <td>${escapeHtml(run.workflow)}</td>
+        <td><span class="pill ${status === 'PASS' ? 'pass' : 'fail'}">${escapeHtml(status)}</span></td>
+        <td>${number(run.total_tests)}</td>
+        <td class="green">${number(run.passed)}</td>
+        <td class="red">${number(run.failed)}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function refreshDashboard() {
+  const error = document.getElementById('error');
+  error.textContent = '';
+
+  try {
+    const [summary, trendData, history] = await Promise.all([
+      fetchJSON('/summary'),
+      fetchJSON('/trends'),
+      fetchJSON('/history')
+    ]);
+
+    setText('totalRuns', number(summary.total_runs));
+    setText('totalTests', number(summary.total_tests));
+    setText('passRate', Number(summary.pass_rate_percent || 0).toFixed(2) + '%');
+    setText('failedTests', number(summary.failed));
+    setText('passedTests', number(summary.passed));
+    setText('flakyTests', number(summary.flaky));
+    setText('skippedTests', number(summary.skipped));
+    setText('failedRuns', number(summary.fail_runs));
+
+    drawTrends(trendData.trends || []);
+    drawCategories(history.runs || []);
+    drawRecentRuns(history.runs || []);
+
+    setText('updated', 'Updated ' + new Date().toLocaleTimeString());
+  } catch (err) {
+    error.textContent = 'Dashboard data could not be loaded: ' + err.message;
+    setText('updated', 'Refresh failed');
+  }
+}
+
+refreshDashboard();
+setInterval(refreshDashboard, 30000);
+window.addEventListener('resize', () => refreshDashboard());
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{
+  "name": "Saleor QA Historical Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst summary = items.find(\n  item => item.json.total_runs !== undefined\n)?.json;\n\nconst trendsData = items.find(\n  item => item.json.trends !== undefined\n)?.json;\n\nif (!summary || !trendsData) {\n  throw new Error('Missing historical summary or trends data from Merge node.');\n}\n\nreturn [{\n  json: {\n    dashboard: 'Saleor QA Historical Dashboard',\n    generatedAt: new Date().toISOString(),\n    summary,\n    trends: trendsData.trends || [],\n    trendCount: trendsData.count || 0,\n    health: {\n      totalRuns: summary.total_runs,\n      totalTests: summary.total_tests,\n      passed: summary.passed,\n      failed: summary.failed,\n      flaky: summary.flaky,\n      skipped: summary.skipped,\n      passRate: summary.pass_rate_percent\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        656,
+        112
+      ],
+      "id": "a5365db3-ffea-4874-826a-82350d5c63d4",
+      "name": "Build QA Dashboard Data"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "id": "203ae090-df7b-4fe5-bbc7-b60adbc885a7",
+      "name": "Trigger - Generate Dashboard"
+    },
+    {
+      "parameters": {
+        "url": "http://qa-history:8001/summary",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        16
+      ],
+      "id": "bf2b48e4-21bf-4652-84f2-771014505765",
+      "name": "HTTP - Get Historical Summary"
+    },
+    {
+      "parameters": {
+        "url": "http://qa-history:8001/trends",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        208
+      ],
+      "id": "333dc815-9384-48a0-97ef-8bbb33e83a3e",
+      "name": "HTTP - Get Daily Trends"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        112
+      ],
+      "id": "fe2ef5e7-6e27-472f-9e25-8afdaa71f3d6",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger - Generate Dashboard": {
+      "main": [
+        [
+          {
+            "node": "HTTP - Get Daily Trends",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP - Get Historical Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Get Historical Summary": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - Get Daily Trends": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Build QA Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f202b62a-d8c3-4a3f-bd26-460665169b89",
+  "meta": {
+    "instanceId": "88470025cf39cefadb9f61f475c8c7d1845c05773c0ac3de5631a33d6fa6a1a6"
+  },
+  "nodeGroups": [],
+  "id": "5DUKxBpdyDoadiWG",
+  "tags": []
+}
