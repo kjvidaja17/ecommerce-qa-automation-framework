@@ -1,15 +1,15 @@
-﻿# Milestone 14 — AI-Powered Workflow Automation
+# Milestone 14 — AI-Powered Workflow Automation
 
 ## Objective
 
-Integrate n8n into the existing Saleor E-commerce QA Automation Framework to orchestrate GitHub Actions executions, process Playwright reports, analyze QA results, maintain execution history, and provide failure intelligence.
+Integrate n8n into the Saleor E-Commerce QA Automation Framework to orchestrate GitHub Actions executions, process Playwright reports, analyze QA results, maintain execution history, and support failure intelligence.
 
 ## Existing Foundation
 
 - Playwright and TypeScript automation framework.
 - GitHub Actions CI pipeline.
-- Python Playwright report analysis utilities.
-- Saleor storefront and API test coverage.
+- Python Playwright report analysis and failure classification utilities.
+- Saleor storefront and GraphQL API test coverage.
 - Existing QA framework repository.
 
 ## Implemented Architecture
@@ -24,7 +24,7 @@ The n8n integration is maintained in the existing repository under `n8n/`.
 | n8n | Scheduled CI polling and workflow orchestration |
 | QA Analysis Service | Playwright report processing and Python analysis |
 | QA History Service | Persistent SQLite storage and history API |
-| Historical Dashboard | QA summaries, trends, and recent executions |
+| Historical Dashboard | QA summaries, trends, and execution history |
 | GitHub Integration | Failure issue search and creation |
 
 ### Main Workflow
@@ -36,12 +36,14 @@ Workflow: `Saleor QA CI Automation & Failure Intelligence`
 3. Retrieve previously processed run history.
 4. Merge run information with processed history.
 5. Filter incomplete and previously processed runs.
-6. Retrieve CI artifacts.
-7. Extract and consolidate Playwright reports.
+6. Retrieve and extract CI artifacts.
+7. Consolidate Playwright reports.
 8. Execute Python QA analysis.
 9. Build consolidated QA results.
 10. Store QA execution history.
 11. Route failed CI runs to GitHub issue handling.
+
+**Analysis scope:** The integrated Python analyzer processes the final Playwright JSON report from the cross-browser UI workflow step. It does not currently aggregate every API, database, integration, and UI execution report.
 
 ### Historical Dashboard Workflow
 
@@ -59,8 +61,8 @@ Workflow: `Saleor QA Historical Dashboard`
 - n8n configuration and QA history use persistent Docker volumes.
 - SQLite history is stored at `/data/qa_history.db`.
 - The QA Analysis Service mounts the framework repository read-only.
-- The dashboard and n8n interfaces are bound to localhost.
-- GitHub credentials are configured in n8n.
+- Dashboard and n8n interfaces are bound to localhost.
+- GitHub credentials are configured in the local n8n instance.
 - Workflow exports and supporting service source files are maintained under `n8n/`.
 - Credentials, private keys, and local runtime data must not be committed.
 
@@ -71,7 +73,7 @@ Workflow: `Saleor QA Historical Dashboard`
 **Status: Completed**
 
 - Established n8n orchestration architecture.
-- Integrated the orchestration source files into the existing repository.
+- Integrated orchestration source files into the existing repository.
 - Reused the existing Python analysis utility.
 
 ### M14.2 — n8n Setup
@@ -113,8 +115,6 @@ The failure branch has not been runtime-tested with an actual failed CI executio
 
 A successful scheduled execution processed GitHub run `52898286096`.
 
-Recorded result:
-
 | Metric | Result |
 |---|---:|
 | Overall status | PASS |
@@ -126,7 +126,7 @@ Recorded result:
 
 A subsequent scheduled execution confirmed that previously processed runs were excluded.
 
-The historical dashboard was verified with:
+The historical dashboard was also verified:
 
 | Metric | Result |
 |---|---:|
@@ -136,7 +136,7 @@ The historical dashboard was verified with:
 | Failed | 0 |
 | Pass rate | 100% |
 
-These are recorded verification results, not guarantees of future executions.
+These figures represent the recorded historical dashboard snapshot, not a live or current repository-wide test count.
 
 ## Completion Criteria
 
@@ -151,9 +151,9 @@ These are recorded verification results, not guarantees of future executions.
 | QA history persistence | Verified |
 | Historical dashboard | Verified |
 | GitHub failure issue handling | Configured; runtime validation outstanding |
-| Repository integration | Source files copied; documentation prepared |
+| Repository integration | Completed |
 
-**Milestone assessment:** Core Milestone 14 implementation is functionally complete. Runtime validation of the GitHub failure issue branch remains outstanding.
+**Milestone assessment:** Core Milestone 14 implementation is functionally complete. The scheduled orchestration pipeline, report analysis, history persistence, and historical dashboard have been verified. Runtime validation of the GitHub failure issue branch remains outstanding.
 
 ## Availability and Recovery
 
@@ -165,9 +165,8 @@ These are recorded verification results, not guarantees of future executions.
 ## Remaining Work
 
 - Validate GitHub failure issue handling when a suitable failed CI execution is available.
-- Review repository exclusions and workflow export security.
-- Verify the repository deployment configuration without disrupting the existing local services.
-- Finalize portfolio documentation.
+- Continue reviewing repository exclusions and workflow export security.
+- Verify repository deployment configuration without disrupting existing local services.
 
 ## Explicitly Out of Scope
 
