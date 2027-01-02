@@ -4,6 +4,56 @@
 
 An end-to-end QA automation framework for the Saleor e-commerce platform, combining automated testing, CI/CD, test analysis, workflow orchestration, and historical reporting.
 
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph APP["Saleor E-Commerce Platform"]
+        SF["Next.js Storefront"]
+        API["Saleor GraphQL API"]
+        DB[("PostgreSQL")]
+        CACHE[("Valkey")]
+        SF --> API
+        API --> DB
+        API --> CACHE
+    end
+
+    subgraph TEST["QA Automation Framework"]
+        PW["Playwright + TypeScript"]
+        SUITES["API | UI | Integration | Database"]
+        PW --> SUITES
+    end
+
+    subgraph CI["GitHub Actions CI/CD"]
+        GH["Automated CI Pipeline"]
+        REPORT["Playwright Reports & Artifacts"]
+        GH --> PW
+        PW --> REPORT
+    end
+
+    subgraph INTEL["QA Analysis & Orchestration"]
+        N8N["n8n Scheduled Workflow"]
+        PY["Python QA Analysis Service"]
+        HIST["QA History Service"]
+        SQLITE[("SQLite")]
+        DASH["Historical QA Dashboard"]
+        ISSUE["GitHub Failure Issue Management"]
+
+        N8N --> PY
+        N8N --> HIST
+        HIST --> SQLITE
+        SQLITE --> DASH
+        N8N --> ISSUE
+    end
+
+    SUITES --> SF
+    SUITES --> API
+    SUITES --> DB
+    REPORT --> N8N
+```
+
+Note: The n8n workflow retrieves GitHub Actions artifacts and processes the reports; it does not receive them directly from the test runner.
+
 ## Technology Stack
 
 - Playwright and TypeScript
